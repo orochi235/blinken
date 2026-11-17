@@ -9,12 +9,13 @@ import { POSE, SLOT } from './webgpu/wgsl-optics.js';
 
 /** What a marquee lays over its pulled columns: a followed sign's planes, and a highlight. */
 export interface Overlay {
-  /** Settles how this frame follows, before the pull: on the GPU, or onto the columns. */
-  prepare(): void;
-  /** Lays the followed sign's planes over the dots, where that happens on the CPU. */
-  follow(): void;
-  /** Swaps the marked dots' `invert`, where that happens on the CPU. */
-  highlight(): void;
+  /**
+   * Lays the overlay over the columns `pull` fills: settles how the sign follows, on the GPU or onto
+   * the columns, pulls, lays the followed sign's planes over the dots, then swaps the marked dots'
+   * `invert`, the last two where they happen on the CPU. Laid again with nothing pulled, it leaves
+   * the columns as they were.
+   */
+  lay(pull: () => void): void;
   setHighlight(marked: ((dot: Led) => boolean) | null): void;
 }
 
@@ -52,57 +53,70 @@ export function createOverlay(
   /** The invert each marked dot had from the mix, so marking it again doesn't swap it back. */
   let mixed: Float64Array | null = null;
 
+  /** Puts back the invert the marked dots had before they were swapped. */
+  function unmark(): void {
+    if (mixed) cols.invert.set(mixed);
+    mixed = null;
+  }
+
   function highlight(): void {
     if (!marked || mine.webgpu) return;
     mixed = Float64Array.from(cols.invert.subarray(0, b.dots.length));
     swapMarked(cols, marked);
   }
 
-  return {
-    prepare() {
-      const got = opts?.source() ?? null;
-      const source = got && got !== self() ? got : null;
-      const theirs = source ? drawingOf(source) : undefined;
-      if (!source || theirs?.gone) mode = null;
-      else if (mine.webgpu && theirs?.webgpu && theirs.device === mine.device) mode = 'gpu';
-      else mode = theirs?.webgpu ? 'poses' : 'columns';
-      if (source && from?.source !== source) from = { source, map: mapOf(b, source.board) };
-      if (mode === 'gpu' && from && theirs?.webgpu) {
-        const lit = theirs.webgpu.output;
-        if (bound !== lit)
-          mine.webgpu?.setFollow({ lit, map: from.map, planes: opts?.planes ?? [] });
-        bound = lit;
-      } else if (bound) {
-        mine.webgpu?.setFollow(null);
-        bound = null;
-      }
-      mine.keep(mode === 'poses' || mode === 'columns' ? followed : []);
-    },
-    follow() {
-      if (!from || (mode !== 'poses' && mode !== 'columns')) return;
-      const { source, map } = from;
-      if (mode === 'columns') {
-        const them = source.columns;
-        for (let i = 0; i < map.length; i++) {
-          const j = map[i] as number;
-          for (const c of followed) {
-            const n = axesOf(c);
-            for (let k = 0; k < n; k++) cols[c][i * n + k] = them[c][j * n + k] ?? 0;
-          }
-        }
-        return;
-      }
-      const poses = drawingOf(source)?.poses();
-      if (!poses) return;
+  function prepare(): void {
+    const got = opts?.source() ?? null;
+    const source = got && got !== self() ? got : null;
+    const theirs = source ? drawingOf(source) : undefined;
+    if (!source || theirs?.gone) mode = null;
+    else if (mine.webgpu && theirs?.webgpu && theirs.device === mine.device) mode = 'gpu';
+    else mode = theirs?.webgpu ? 'poses' : 'columns';
+    if (source && from?.source !== source) from = { source, map: mapOf(b, source.board) };
+    if (mode === 'gpu' && from && theirs?.webgpu) {
+      const lit = theirs.webgpu.output;
+      if (bound !== lit) mine.webgpu?.setFollow({ lit, map: from.map, planes: opts?.planes ?? [] });
+      bound = lit;
+    } else if (bound) {
+      mine.webgpu?.setFollow(null);
+      bound = null;
+    }
+    mine.keep(mode === 'poses' || mode === 'columns' ? followed : []);
+  }
+
+  function follow(): void {
+    if (!from || (mode !== 'poses' && mode !== 'columns')) return;
+    const { source, map } = from;
+    if (mode === 'columns') {
+      const them = source.columns;
       for (let i = 0; i < map.length; i++) {
         const j = map[i] as number;
         for (const c of followed) {
           const n = axesOf(c);
-          for (let k = 0; k < n; k++) cols[c][i * n + k] = poses[j * POSE + SLOT[c] + k] ?? 0;
+          for (let k = 0; k < n; k++) cols[c][i * n + k] = them[c][j * n + k] ?? 0;
         }
       }
+      return;
+    }
+    const poses = drawingOf(source)?.poses();
+    if (!poses) return;
+    for (let i = 0; i < map.length; i++) {
+      const j = map[i] as number;
+      for (const c of followed) {
+        const n = axesOf(c);
+        for (let k = 0; k < n; k++) cols[c][i * n + k] = poses[j * POSE + SLOT[c] + k] ?? 0;
+      }
+    }
+  }
+
+  return {
+    lay(pull) {
+      unmark();
+      prepare();
+      pull();
+      follow();
+      highlight();
     },
-    highlight,
     setHighlight(next) {
       marked = next ? Uint8Array.from(b.dots, (d) => (next(d) ? 1 : 0)) : null;
       if (mine.webgpu) {
@@ -110,8 +124,7 @@ export function createOverlay(
         return;
       }
       // A held sign won't pull again, so the mix's own invert comes back from what was kept.
-      if (mixed) cols.invert.set(mixed);
-      mixed = null;
+      unmark();
       highlight();
     },
   };

@@ -511,6 +511,21 @@ describe('createMarquee', () => {
         sign.seek(1e9, { hold: true });
         expect(sign.pass()?.at).toBe(2 * quickMs);
       });
+    });
+
+    it('holds a seek to the end of the pass instead of starting the next', async () => {
+      await withSign({ program: two, effects: { quick } }, async (sign, step) => {
+        step(100);
+        sign.seek(1e9, { hold: true });
+        for (const now of [200, 300, 400]) {
+          await settle();
+          step(now);
+        }
+        expect(sign.pass()?.at).toBe(2 * quickMs);
+        sign.seek(0);
+        step(500);
+        expect(sign.pass()?.at).toBe(100);
+      });
       await withSign({ program: [] }, (sign, step) => {
         step(100);
         expect(sign.pass()).toBeNull();
@@ -674,6 +689,41 @@ describe('setHighlight', () => {
   });
 });
 
+describe('repaint', () => {
+  it('keeps a highlight on a sign that follows another sign’s shape', () => {
+    const fns: ((now: number) => void)[] = [];
+    const ticker = {
+      add(fn: (now: number) => void) {
+        fns.push(fn);
+        return () => {};
+      },
+      size: 0,
+    };
+    const opts = { draw: false, backend: '2d', ticker, cols: 10, rows: 7 } as const;
+    const lead = createMarquee({} as HTMLCanvasElement, {
+      ...opts,
+      program: [{ effect: 'hold', text: 'I', hex: 0xffffff }],
+    });
+    const after = createMarquee({} as HTMLCanvasElement, {
+      ...opts,
+      follow: { source: () => lead, planes: ['shape'] },
+      program: [{ effect: 'hold', text: 'WW', hex: 0xff0000 }],
+    });
+    for (let now = 0; now <= 800; now += 100) for (const fn of fns) fn(now);
+    const plain = [...after.columns.invert];
+    after.setHighlight((dot) => dot.x < 2);
+    const marked = [...after.columns.invert];
+    expect(marked).not.toEqual(plain);
+    after.repaint();
+    expect([...after.columns.invert]).toEqual(marked);
+    after.repaint();
+    expect([...after.columns.invert]).toEqual(marked);
+    after.setHighlight(null);
+    expect([...after.columns.invert]).toEqual(plain);
+    for (const m of [lead, after]) m.destroy();
+  });
+});
+
 describe('backend', () => {
   /** A canvas whose 2D context draws nothing, in a box 160 × 56. */
   const canvas = () => {
@@ -709,6 +759,41 @@ describe('backend', () => {
       const asked = createMarquee(canvas(), { backend: 'webgl', ticker });
       expect(asked.backend).toBe('2d');
       asked.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('lets go of its canvas when its program can’t be staged', () => {
+    let watching = 0;
+    vi.stubGlobal('document', { createElement: canvas });
+    vi.stubGlobal('devicePixelRatio', 1);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {
+          watching++;
+        }
+        disconnect() {
+          watching = 0;
+        }
+      },
+    );
+    try {
+      expect(() =>
+        createMarquee(canvas(), {
+          backend: '2d',
+          ticker,
+          name: 'doomed',
+          program: [{ effect: 'no-such-effect', text: 'I', hex: 0 }],
+        }),
+      ).toThrow();
+      expect(watching).toBe(0);
+      expect(
+        watched()
+          .entries()
+          .filter((e) => e.name === 'doomed'),
+      ).toHaveLength(0);
     } finally {
       vi.unstubAllGlobals();
     }
