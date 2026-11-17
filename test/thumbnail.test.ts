@@ -219,6 +219,33 @@ describe('createThumbnail', () => {
     t.destroy();
   });
 
+  it('draws again after a resize once paused, though it was made playing', () => {
+    const resized: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const ticker = createTicker();
+    const t = createThumbnail(fakeCanvas(), { effect: 'scroll', text: 'HI', ticker });
+    frame(16);
+    t.play(false);
+    frame(32);
+    expect(ticker.size).toBe(0);
+    for (const fire of resized) fire();
+    expect(ticker.size).toBe(1);
+    frame(48);
+    expect(ticker.size).toBe(0);
+    t.play(true);
+    expect(ticker.size).toBe(1);
+    t.destroy();
+  });
+
   it('fades its dots as a sign does while a still plays, and not once it holds again', () => {
     const t = createThumbnail(fakeCanvas(), { effect: 'scroll', text: 'HI', still: 500 });
     const fade = vi.spyOn(t.marquee, 'setFade');

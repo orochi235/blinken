@@ -108,7 +108,7 @@ export function createThumbnail(canvas: HTMLCanvasElement, opts: ThumbnailOption
       off = null;
     }
   };
-  // Still, a thumbnail leaves the ticker once it has drawn onto a canvas with a size; sizing the
+  // Held, a thumbnail leaves the ticker once it has drawn onto a canvas with a size; sizing the
   // canvas clears it, so a resize draws it again.
   let redraw: (() => void) | null = null;
   let frame: ((now: number) => void) | null = null;
@@ -128,6 +128,9 @@ export function createThumbnail(canvas: HTMLCanvasElement, opts: ThumbnailOption
         gate();
       };
       redraw = () => {
+        // The callback on the ticker changes, so the old one comes off first.
+        off?.();
+        off = null;
         tick = once;
         gate();
       };
@@ -198,9 +201,11 @@ export function createThumbnail(canvas: HTMLCanvasElement, opts: ThumbnailOption
   const fadeFor = (still: boolean) => marquee.setFade(still ? { rise: 0, fall: 0 } : FADE);
   if (opts.still !== undefined) fadeFor(true);
   const resized =
-    opts.still === undefined || typeof ResizeObserver === 'undefined'
+    typeof ResizeObserver === 'undefined'
       ? null
-      : new ResizeObserver(() => redraw?.());
+      : new ResizeObserver(() => {
+          if (held) redraw?.();
+        });
   // The sign resizes, and so clears, its canvas when this box changes, its first layout included.
   resized?.observe(canvas.parentElement ?? canvas);
 
@@ -223,11 +228,11 @@ export function createThumbnail(canvas: HTMLCanvasElement, opts: ThumbnailOption
       fadeFor(held);
       const to = at === 'still' ? rest : at;
       marquee.seek(to ?? marquee.pass()?.at ?? 0, { hold: held });
-      // The callback on the ticker changes, so the old one comes off first.
-      off?.();
-      off = null;
       if (held) redraw?.();
       else {
+        // The callback on the ticker changes, so the old one comes off first.
+        off?.();
+        off = null;
         tick = frame;
         gate();
       }
