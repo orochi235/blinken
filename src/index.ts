@@ -147,6 +147,7 @@ export type {
   SegShape,
   Selection,
   TypeName,
+  Zero,
 } from './readout/type.js';
 export { SELECTIONS } from './readout/type.js';
 export { TYPES } from './readout/types/index.js';

@@ -16,6 +16,9 @@ version, and anything else the patch. Each release lists its changes as **Breaki
   styled per readout and per cell with `style`, `each` and `setStyle` (the housing, `gap` and
   `padding` per readout only). A reel turning more than a glyph a frame blurs along its turn
   rather than strobing.
+- Readouts take `zero: 'slashed' | 'plain' | 'dotted'` for how a zero is drawn, where the type can
+  draw it more than one way: the 5 × 7 matrix draws all three, the starbursts `plain` as well as
+  their own crossed one. A `DisplayType` lists what else it can draw as `zeros`.
 - A third mechanical kind, `plate`: game-show answer plates turning over about their middle a half
   turn per face, showing their edge (`depth`) side on and rocking as they land (`wobble`). A plate
   set again while it rocks turns on from the face it landed on.

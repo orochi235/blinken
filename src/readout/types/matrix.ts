@@ -12,15 +12,14 @@ const lights = Array.from({ length: PITCH * ROWS }, (_, i) => {
   return light(`${x},${y}`, disc(1 + x * 2, 1 + y * 2, 0.8));
 });
 
-const table = Object.fromEntries(
-  Object.entries(STANDARD).map(([ch, rows]) => [
-    ch,
-    rows
-      .flatMap((row, y) => [...row].map((c, x) => (c === '#' ? `${x},${y}` : '')))
-      .filter(Boolean)
-      .join(' '),
-  ]),
-);
+/** A glyph's rows, `#` lit, as the names of its lit dots. */
+const dotsOf = (rows: readonly string[]) =>
+  rows
+    .flatMap((row, y) => [...row].map((c, x) => (c === '#' ? `${x},${y}` : '')))
+    .filter(Boolean)
+    .join(' ');
+
+const table = Object.fromEntries(Object.entries(STANDARD).map(([ch, rows]) => [ch, dotsOf(rows)]));
 
 /** A 5 × 7 dot matrix per character, in blinken's standard face, a blank column between characters. */
 export const matrix: DisplayType = {
@@ -33,4 +32,8 @@ export const matrix: DisplayType = {
   align: 'left',
   ...textCoding(table),
   selection: 'invert',
+  zeros: {
+    plain: dotsOf(['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.']),
+    dotted: dotsOf(['.###.', '#...#', '#...#', '#.#.#', '#...#', '#...#', '.###.']),
+  },
 };

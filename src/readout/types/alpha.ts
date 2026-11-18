@@ -35,6 +35,14 @@ const DESCENDER: readonly SegLight[] = [
   light('r', bar(4.4, 18.4, 2.2, 22.6)),
 ];
 
+/** A starburst's zero without its slash, the diagonals `j` and `k`. */
+const unslashed = (table: Readonly<Record<string, string>>) => ({
+  plain: (table['0'] ?? '')
+    .split(' ')
+    .filter((l) => l !== 'j' && l !== 'k')
+    .join(' '),
+});
+
 const family = {
   gap: 2.5,
   ends: 'point',
@@ -53,6 +61,7 @@ export const fourteen: DisplayType = {
   },
   ...family,
   ...textCoding(FOURTEEN, { dp: 'dp', comma: 'comma' }),
+  zeros: unslashed(FOURTEEN),
 };
 
 /** The 16-segment starburst: 14 segments with the top and bottom bars split. */
@@ -61,6 +70,7 @@ export const sixteen: DisplayType = {
   cell: { width: 10, height: 18, lights: [...SPLIT_RING, ...STAR, DP] },
   ...family,
   ...textCoding(SIXTEEN, { dp: 'dp' }),
+  zeros: unslashed(SIXTEEN),
 };
 
 /** The 22-segment display: a starburst over a descender, for upper and lower case. */
@@ -69,4 +79,5 @@ export const twentytwo: DisplayType = {
   cell: { width: 10, height: 24, lights: [...SPLIT_RING, ...STAR, ...DESCENDER, DP] },
   ...family,
   ...textCoding(TWENTYTWO, { dp: 'dp' }),
+  zeros: unslashed(TWENTYTWO),
 };

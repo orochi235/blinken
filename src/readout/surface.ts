@@ -22,7 +22,7 @@ import {
   type Transition,
   transitionOf,
 } from './transitions.js';
-import type { SegLight, Selection } from './type.js';
+import { lightsWithZero, type SegLight, type Selection, type Spelling } from './type.js';
 import { TYPES } from './types/index.js';
 import { half as HALF } from './types/segments.js';
 import { valueVoice } from './voice.js';
@@ -78,6 +78,14 @@ function splitHalf(value: string | number, cells: number): [string, string | num
   const body = minus ? str.slice(1) : str;
   const one = body.replace(/[.:,]/g, '').length > cells && body.startsWith('1');
   return [`${minus ? '-' : ''}${one ? '1' : ''}`, one ? body.slice(1) : body];
+}
+
+/** How `o`'s type spells, its zero drawn as `o` asks. */
+function spellingOf(o: ReadoutOptions): Spelling | undefined {
+  const type = TYPES[o.type];
+  const spell = type.spell;
+  if (!spell || !o.zero || !type.zeros?.[o.zero]) return spell;
+  return { ...spell, lights: (tok) => lightsWithZero(type, tok, o.zero) };
 }
 
 /** Whether a readout can be typed into: asked to be, of a type that spells, with no ½ digit. */
@@ -164,7 +172,8 @@ function shownOf(e: Entry, value: string | number = e.value): Shown {
   const carets: (number | null)[] = [...lead].map(() => 0);
   for (const [t, tok] of toks.entries()) {
     const k = cellOf(f.at[t] ?? -1);
-    if (k >= 0 && cells[k]) cells[k] = { ...cells[k], lit: spell.lights(tok), text: asShown(tok) };
+    if (k >= 0 && cells[k])
+      cells[k] = { ...cells[k], lit: lightsWithZero(type, tok, e.opts.zero), text: asShown(tok) };
     const before = f.carets[t];
     for (let c = 0; c < [...tok].length; c++) {
       places.push(k);
@@ -475,7 +484,7 @@ export function createSurface(
                   was.map((c) => c.lights),
                   mid.from,
                   mid.to,
-                  TYPES[o.type].spell,
+                  spellingOf(o),
                 )
               : was;
           e.value = value;
@@ -487,7 +496,7 @@ export function createSurface(
             to,
             fromValue,
             toValue: value,
-            spell: TYPES[o.type].spell,
+            spell: spellingOf(o),
             shownOf: (v) => shownOf(e, v).cells,
             random: () => {
               seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0;

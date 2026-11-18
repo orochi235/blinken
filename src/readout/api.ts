@@ -6,7 +6,7 @@ import type { Backend } from '../render/backend.js';
 import type { Gpu } from '../render/gpu.js';
 import type { Ticker } from '../ticker.js';
 import type { Transition, TransitionName } from './transitions.js';
-import type { Align, Ends, Selection, TypeName } from './type.js';
+import type { Align, Ends, Selection, TypeName, Zero } from './type.js';
 
 /** A fault in one segment of a readout: its cell, and its slot in the type's cell. */
 export type ReadoutDefect = Fault & {
@@ -81,6 +81,12 @@ export interface ReadoutOptions {
   readonly transition?: TransitionName | Transition;
   /** How long its transition runs, ms, in place of the transition's own. */
   readonly transitionMs?: number;
+  /**
+   * How it draws a zero, for a type that can draw it more than one way: `slashed`, `plain` or
+   * `dotted`. A type that can't draws its own. Default the type's own: crossed on the 5 × 7 matrix
+   * and the starbursts.
+   */
+  readonly zero?: Zero;
 }
 
 /** A readout on a surface. */

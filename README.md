@@ -195,7 +195,8 @@ where that element's scrolling ancestors clip it. It stacks above the page (`z-i
 `--blinken-overlay-z` custom property, the largest there is by default), so an element added after
 it doesn't cover it. `face: 'none'` drops the dark faceplate, leaving
 only lit segments over the page. A readout takes `color`, `slant`, `ends`, `align`, a leading ½
-digit (`half`) and `defects` by `{ cell, slot }`; a surface takes `gpu`, `backend`, `lamps`,
+digit (`half`), `zero` (`slashed`, `plain` or `dotted`, where the type can draw it; the 5 × 7 matrix and
+the starbursts cross theirs by default) and `defects` by `{ cell, slot }`; a surface takes `gpu`, `backend`, `lamps`,
 `fade`, `ghost` and `ticker`. How they're drawn is in `docs/readouts.md`; the lab's `readouts`
 page shows every type.
 

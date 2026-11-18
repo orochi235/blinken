@@ -81,6 +81,9 @@ export interface Spelling {
   shown?(ch: string): string;
 }
 
+/** How a zero is drawn: crossed to tell it from an O, plain, or with a dot in its middle. */
+export type Zero = 'slashed' | 'plain' | 'dotted';
+
 /** A kind of segment display: one cell's lights, and how a value lights a row of cells. */
 export interface DisplayType {
   readonly name: TypeName;
@@ -111,6 +114,30 @@ export interface DisplayType {
    * every segment the character leaves dark. Default `'glow'`.
    */
   readonly selection?: Selection;
+  /**
+   * The lights its zero takes when drawn another way than its own, by `Zero`; a type whose own
+   * zero is crossed lists here what else it can draw.
+   */
+  readonly zeros?: Partial<Record<Zero, string>>;
+}
+
+/**
+ * `tok`'s lights on `type`, its zero drawn as `zero` where the type can draw that, and as the
+ * type's own otherwise: the token's other lights (a point, a colon) kept.
+ */
+export function lightsWithZero(
+  type: DisplayType,
+  tok: string,
+  zero: Zero | undefined,
+): ReadonlySet<string> {
+  const spell = type.spell;
+  if (!spell) return new Set();
+  const alt = zero ? type.zeros?.[zero] : undefined;
+  if (alt === undefined || [...tok][0] !== '0') return spell.lights(tok);
+  const own = spell.lights('0');
+  const lit = new Set([...spell.lights(tok)].filter((l) => !own.has(l)));
+  for (const l of alt.split(' ').filter(Boolean)) lit.add(l);
+  return lit;
 }
 
 /** Fits `shown`, one entry per cell, into `cells`: numbers keep their last, text its first. */
