@@ -18,20 +18,27 @@ export const FRAME = frameOf(board(LOGO.cols, LOGO.rows));
 
 /**
  * How far in the word's ink starts from the sign's left edge and ends from its right, as shares of
- * its width; a dot is 0.72 pitch wide.
+ * its width, and how far down from its top edge, as a share of its height; a dot is 0.72 pitch
+ * wide. `word` is the share of the width the ink spans.
  */
 export const INSET = (() => {
   const text = rasterize(WORD);
-  const inked = (x: number) => [...Array(LOGO.rows).keys()].some((y) => text.lit(x, y));
+  const rows = [...Array(LOGO.rows).keys()];
+  const inked = (x: number) => rows.some((y) => text.lit(x, y));
   let first = 0;
   while (first < text.cols && !inked(first)) first++;
   let last = text.cols - 1;
   while (last > first && !inked(last)) last--;
+  const top = rows.find((y) => [...Array(text.cols).keys()].some((x) => text.lit(x, y))) ?? 0;
   // Column x's center is x + 1 (the blank column) less the frame's corner.
   const center = (x: number) => x + 1 - FRAME.left;
+  const left = (center(first) - 0.36) / FRAME.across;
+  const right = (FRAME.across - center(last) - 0.36) / FRAME.across;
   return {
-    left: (center(first) - 0.36) / FRAME.across,
-    right: (FRAME.across - center(last) - 0.36) / FRAME.across,
+    left,
+    right,
+    top: (top - FRAME.top - 0.36) / FRAME.down,
+    word: 1 - left - right,
   };
 })();
 

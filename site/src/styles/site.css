@@ -16,6 +16,9 @@
   --serif: "Source Serif 4", Georgia, serif;
   --label: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --rail: 13rem;
+  --rail-top: 2rem;
+  --rail-side: 1.25rem;
   color-scheme: light dark;
 }
 
@@ -82,7 +85,7 @@ a:hover {
 
 .frame {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
+  grid-template-columns: var(--rail) minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -122,6 +125,14 @@ h3 {
 h1 {
   font-size: 2.6rem;
   margin: 0 0 1.25rem;
+}
+
+/* Beside the rail, a title's capitals start at the top of its box, which the page sets level with
+   the logo's word. */
+@media (min-width: 761px) {
+  h1 {
+    text-box: trim-start cap alphabetic;
+  }
 }
 
 h2 {
