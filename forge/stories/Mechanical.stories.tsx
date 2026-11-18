@@ -19,7 +19,7 @@ interface MechanicalArgs {
   spin: boolean;
 }
 
-/** Odometer reels or split-flap cards on a 2D canvas, turning forward to each new value. */
+/** Odometer reels, split-flap cards or turning plates on a 2D canvas, turning forward to each new value. */
 function Mechanical({ kind, cells, value, speed, stagger, glyphs, spin }: MechanicalArgs) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const made = useRef<Handle | null>(null);
@@ -70,9 +70,9 @@ const meta: Meta<typeof Mechanical> = {
     spin: false,
   },
   argTypes: {
-    kind: { control: 'inline-radio', options: ['flap', 'reel'] },
+    kind: { control: 'inline-radio', options: ['flap', 'reel', 'plate'] },
     cells: { control: { type: 'range', min: 1, max: 16, step: 1 } },
-    speed: { control: { type: 'range', min: 2, max: 240, step: 1 } },
+    speed: { control: { type: 'range', min: 1, max: 240, step: 1 } },
     stagger: { control: { type: 'range', min: 0, max: 200, step: 10 } },
   },
 };
@@ -89,6 +89,30 @@ export const FastSpin: Story = {
     value: 'A000',
     speed: 120,
     glyphs: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+    spin: true,
+  },
+};
+/** Game-show answer plates: each shows its number until it turns over to its answer. */
+export const Plate: Story = {
+  args: {
+    kind: 'plate',
+    cells: 4,
+    value: '1234',
+    speed: 2.5,
+    stagger: 120,
+    glyphs: '',
+    spin: false,
+  },
+};
+/** Two-faced plates flipping between their faces every second. */
+export const PlateSpin: Story = {
+  args: {
+    kind: 'plate',
+    cells: 4,
+    value: 'AAAA',
+    speed: 2.5,
+    stagger: 120,
+    glyphs: 'AB',
     spin: true,
   },
 };

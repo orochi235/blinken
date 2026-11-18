@@ -9,7 +9,7 @@ import ApiEntries from '../components/ApiEntries.astro';
 
 # Mechanical readouts
 
-`@msb235/blinken/mechanical` draws displays that move rather than light. A `reel` is an odometer's drum turning in a window. A `flap` is a split-flap board's card falling over its hinge. Either one turns forward through its glyphs in order until it reaches the new value, each cell starting a little after the one before. It draws on a 2D canvas and imports nothing from the LED signs, so a page that only wants these pays only for these.
+`@msb235/blinken/mechanical` draws displays that move rather than light. A `reel` is an odometer's drum turning in a window. A `flap` is a split-flap board's card falling over its hinge. A `plate` is a game-show answer plate, turning over about its middle a half turn per face and rocking as it lands. Each turns forward through its glyphs in order until it reaches the new value, each cell starting a little after the one before. It draws on a 2D canvas and imports nothing from the LED signs, so a page that only wants these pays only for these.
 
 <Live client:only="react" of="mechanical.ts" />
 
@@ -17,11 +17,11 @@ import ApiEntries from '../components/ApiEntries.astro';
 
 ## Glyphs
 
-`glyphs` lists what a cell turns through, in order. An entry can be a character, a word, or an emoji, or a `DrawnGlyph`, which has a `name` and paints itself into its box. A value is matched against the glyph names, longest first, or can be given as an array with one name per cell. The first glyph pads cells the value leaves empty, so a reel of digits shows leading zeros and a flap that starts with a blank stays blank. A reel defaults to `0123456789`; a flap defaults to a blank, A to Z, and 0 to 9.
+`glyphs` lists what a cell turns through, in order. An entry can be a character, a word, or an emoji, or a `DrawnGlyph`, which has a `name` and paints itself into its box. A value is matched against the glyph names, longest first, or can be given as an array with one name per cell. The first glyph pads cells the value leaves empty, so a reel of digits shows leading zeros and a flap that starts with a blank stays blank. A reel defaults to `0123456789`; a flap or a plate defaults to a blank, A to Z, and 0 to 9. A plate given two glyphs is a two-sided plate, and `each` gives every cell its own pair: its number, then its answer.
 
 ## Styling
 
-`style` sets the look of every cell, and `each` gives single cells their own look or their own glyphs: a red tenths reel, or a colon that never turns. `setStyle(style, cell?)` changes either one later. A cell's look covers `font`, `weight`, `size`, `ink`, `face`, `radius`, the flap's `split` line, `shade`, and the reel's `peek` at its neighbors; `housing`, `gap` and `padding` belong to the whole readout, so only `style` and `setStyle(style)` take them. `LOOKS` holds each kind's defaults.
+`style` sets the look of every cell, and `each` gives single cells their own look or their own glyphs: a red tenths reel, or a colon that never turns. `setStyle(style, cell?)` changes either one later. A cell's look covers `font`, `weight`, `size`, `ink`, `face`, `radius`, the flap's `split` line, `shade`, the reel's `peek` at its neighbors, and the plate's edge `depth` and landing `wobble`; `housing`, `gap` and `padding` belong to the whole readout, so only `style` and `setStyle(style)` take them. `LOOKS` holds each kind's defaults.
 
 `speed` sets how many glyphs a cell passes per second, and `stagger` how long each cell waits after the one before it. A reel turning more than one glyph in a frame blurs: it draws several drum positions spread back along the frame's turn, the latest weighing most, fading in until two glyphs a frame and capped at eight positions a cell. At rest and below one glyph a frame it draws one crisp position. The canvas fills its CSS box, so give it a size in CSS.
 

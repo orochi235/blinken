@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Ticker } from '@/ticker.js';
 
+const plates: { front: unknown; back: unknown; turn: number }[] = [];
 const reels: { k: number; at: number; box: { x: number; y: number }; travel: number }[] = [];
 vi.mock('@/mechanical/draw.js', () => ({
   drawReel: (
@@ -13,6 +14,8 @@ vi.mock('@/mechanical/draw.js', () => ({
     travel: number,
   ) => reels.push({ k: reels.length, at, box, travel }),
   drawFlap: () => {},
+  drawPlate: (_c: unknown, front: unknown, back: unknown, turn: number) =>
+    plates.push({ front, back, turn }),
 }));
 const { createMechanical } = await import('@/mechanical/index.js');
 
@@ -63,6 +66,7 @@ function manual(): Ticker & { step(ms: number): void } {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['performance'] });
   reels.length = 0;
+  plates.length = 0;
 });
 afterEach(() => vi.useRealTimers());
 
@@ -123,5 +127,31 @@ describe('a mechanical readout', () => {
 
   it('takes no cells', () => {
     expect(() => createMechanical(canvas().el, { kind: 'flap', cells: 0 }).destroy()).not.toThrow();
+  });
+
+  it('turns a plate a half turn to its next face, and back on round rather than a whole turn', () => {
+    const ticker = manual();
+    const m = createMechanical(canvas().el, {
+      kind: 'plate',
+      cells: 1,
+      glyphs: ['1', 'DOG'],
+      value: ['1'],
+      ticker,
+    });
+    m.set(['DOG']);
+    ticker.step(200);
+    const mid = plates.at(-1);
+    expect(mid?.front).toBe('1');
+    expect(mid?.back).toBe('DOG');
+    expect(mid?.turn).toBeGreaterThan(0);
+    expect(mid?.turn).toBeLessThan(Math.PI);
+    // Landed and still rocking: set back to its other face, it turns one face on, not two.
+    ticker.step(450);
+    m.set(['1']);
+    ticker.step(5000);
+    const rest = plates.at(-1);
+    expect(rest?.front).toBe('1');
+    expect(rest?.turn).toBeCloseTo(0);
+    m.destroy();
   });
 });

@@ -16,6 +16,9 @@ version, and anything else the patch. Each release lists its changes as **Breaki
   styled per readout and per cell with `style`, `each` and `setStyle` (the housing, `gap` and
   `padding` per readout only). A reel turning more than a glyph a frame blurs along its turn
   rather than strobing.
+- A third mechanical kind, `plate`: game-show answer plates turning over about their middle a half
+  turn per face, showing their edge (`depth`) side on and rocking as they land (`wobble`). A plate
+  set again while it rocks turns on from the face it landed on.
 - Readouts take a `transition` for how `set` moves them to a new value: `fade`, `scramble`,
   `count`, `wipe`, `flap` (each cell steps through the alphabet, as a split-flap board's cards do) or
   `roll` (each digit rolls up, as an odometer's wheels do), from `TRANSITIONS`, or a `Transition` of

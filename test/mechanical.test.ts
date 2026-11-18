@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pack, spellOut, stepsFrom } from '@/mechanical/glyphs.js';
-import { flapAt, reelAt, reelMs } from '@/mechanical/index.js';
+import { flapAt, PLATE_SETTLE_MS, plateAt, plateMs, reelAt, reelMs } from '@/mechanical/index.js';
 
 describe('mechanical glyphs', () => {
   it('spells a value by the longest glyph name at each place', () => {
@@ -37,5 +37,18 @@ describe('mechanical motion', () => {
     expect(flapAt(0, 3, 0, 10)).toEqual({ card: 0, phase: 0 });
     expect(flapAt(0, 3, 150, 10)).toEqual({ card: 1, phase: 0.5 });
     expect(flapAt(0, 3, 300, 10)).toEqual({ card: 3, phase: 0 });
+  });
+
+  it('a plate eases a half turn per face, rocks about the face it lands on, and comes to rest', () => {
+    expect(plateAt(0, 1, 0, 2, 0.5)).toBe(0);
+    expect(plateAt(0, 1, 250, 2, 0.5)).toBeCloseTo(0.5);
+    const rocking = [100, 200, 300, 400].map((t) => plateAt(0, 1, 500 + t, 2, 0.5) - 1);
+    expect(rocking.some((d) => d > 0)).toBe(true);
+    expect(rocking.some((d) => d < 0)).toBe(true);
+    expect(Math.max(...rocking.map(Math.abs))).toBeLessThan(0.1);
+    expect(plateAt(0, 1, 500 + PLATE_SETTLE_MS, 2, 0.5)).toBe(1);
+    expect(plateAt(0, 1, 500, 2, 0)).toBe(1);
+    expect(plateMs(1, 2, 0)).toBe(500);
+    expect(plateMs(1, 2, 0.5)).toBe(500 + PLATE_SETTLE_MS);
   });
 });

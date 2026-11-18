@@ -167,3 +167,73 @@ export function drawFlap(
     ctx.fillRect(box.x, hinge - scale / 2, box.w, Math.max(1, scale));
   }
 }
+
+/**
+ * A plate turned `turn` radians about its horizontal axis from showing `front` (0) to showing
+ * `back` (π), each face read upright: the face foreshortens toward side on, where the plate's
+ * edge shows `depth` thick, and the face darkens as it turns from the viewer. A `turn` a little
+ * below 0 or past π is a plate rocking on landing.
+ */
+export function drawPlate(
+  ctx: CanvasRenderingContext2D,
+  front: Glyph,
+  back: Glyph,
+  turn: number,
+  box: Box,
+  style: CellStyle,
+  scale: number,
+) {
+  const r = style.radius * scale;
+  // The slot the plate turns in, which shows past it while it stands side on.
+  ctx.save();
+  roundRect(ctx, box, r);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fill();
+  ctx.restore();
+
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  const face = c >= 0 ? front : back;
+  const tall = box.h * Math.abs(c);
+  const edge = Math.min(box.h, style.depth * scale) * Math.abs(s);
+  const mid = box.y + box.h / 2;
+  // The edge shows on the side the plate's near half tips toward.
+  const faceMid = mid + (s * c >= 0 ? -edge / 2 : edge / 2);
+  if (edge > 0.5) {
+    const y = s * c >= 0 ? faceMid + tall / 2 : faceMid - tall / 2 - edge;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x + r / 2, y, box.w - r, edge);
+    ctx.fillStyle = style.face;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fill();
+    ctx.restore();
+  }
+  if (tall < 0.5) return;
+  ctx.save();
+  ctx.translate(0, faceMid);
+  ctx.scale(1, Math.abs(c));
+  ctx.translate(0, -mid);
+  roundRect(ctx, box, r);
+  ctx.fillStyle = style.face;
+  ctx.fill();
+  ctx.clip();
+  drawGlyph(ctx, face, box, style, scale);
+  if (style.shade > 0) {
+    // Lit from above: a face tipping up catches it, one tipping down falls into shadow.
+    const tip = s * Math.sign(c || 1);
+    const dark = style.shade * (1 - Math.abs(c));
+    const sheen = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+    sheen.addColorStop(0, `rgba(255,255,255,${Math.max(0, -tip) * style.shade * 0.25 + 0.06})`);
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, `rgba(0,0,0,${Math.max(0, tip) * style.shade * 0.4 + 0.1})`);
+    ctx.fillStyle = sheen;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    if (dark > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${dark})`;
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+    }
+  }
+  ctx.restore();
+}

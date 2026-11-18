@@ -201,8 +201,9 @@ page shows every type.
 
 `set` moves a readout to its new value by its `transition`: `fade`, `scramble`, `count`, `wipe`,
 `flap` or `roll` from `TRANSITIONS`, or one of your own from `createTransition`; `transitionMs` sets
-how long. Odometer reels and split-flap cards, which turn rather than light, are a separate entry
-point drawn on a 2D canvas of their own: `createMechanical` from `@msb235/blinken/mechanical`.
+how long. Odometer reels, split-flap cards and game-show answer plates, which turn rather than
+light, are a separate entry point drawn on a 2D canvas of their own: `createMechanical` from
+`@msb235/blinken/mechanical`.
 
 A readout whose type spells letters or numbers (the segment types, `matrix`, `nixie` and the
 triangle types) can be selected and copied like text: dragging across its cells selects the

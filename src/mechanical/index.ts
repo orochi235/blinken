@@ -1,5 +1,5 @@
 import { createTicker, type Ticker } from '../ticker.js';
-import { drawFlap, drawReel } from './draw.js';
+import { drawFlap, drawPlate, drawReel } from './draw.js';
 import { type Glyph, type Glyphs, listOf, nameOf, pack, spellOut, stepsFrom } from './glyphs.js';
 import { type CellStyle, LOOKS, type MechanicalKind } from './style.js';
 
@@ -13,12 +13,13 @@ type Shared = 'housing' | 'gap' | 'padding';
 export type CellOptions = Partial<Omit<CellStyle, Shared>> & { readonly glyphs?: Glyphs };
 
 export interface MechanicalOptions {
-  /** Odometer-style drums turning in a window, or split-flap cards falling. */
+  /** Odometer-style drums turning in a window, split-flap cards falling, or plates turning over. */
   readonly kind: MechanicalKind;
   readonly cells: number;
   /**
    * The glyphs every cell turns through, in order, the first padding an empty cell. Default
-   * `0123456789` for a reel, and a blank, A to Z and 0 to 9 for a flap.
+   * `0123456789` for a reel, and a blank, A to Z and 0 to 9 for a flap or a plate. A plate shows
+   * its glyphs one face after another, each a half turn on, so a two-sided plate turns between two.
    */
   readonly glyphs?: Glyphs;
   /** Cells by index, each with its own glyphs or look: `{ 6: { ink: 'red' } }`, or an array. */
@@ -27,7 +28,7 @@ export interface MechanicalOptions {
   readonly value?: string | number | readonly string[];
   /** Which side a short value keeps to. Default right for a reel, left for a flap. */
   readonly align?: 'left' | 'right';
-  /** How many glyphs a cell passes a second. Default 12 for a reel, 14 for a flap. */
+  /** How many glyphs a cell passes a second. Default 12 for a reel, 14 for a flap, 2.5 for a plate. */
   readonly speed?: number;
   /** How long after the cell before it each cell starts, ms. Default 50. */
   readonly stagger?: number;
@@ -50,7 +51,10 @@ export interface Mechanical {
 const DEFAULT_GLYPHS: Record<MechanicalKind, string> = {
   reel: '0123456789',
   flap: ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+  plate: ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
 };
+
+const DEFAULT_SPEED: Record<MechanicalKind, number> = { reel: 12, flap: 14, plate: 2.5 };
 
 /** A cell's motion: from glyph `from`, a fraction for a reel caught mid-turn, `steps` forward, starting at `at`. */
 interface Cell {
@@ -79,6 +83,34 @@ export function reelAt(from: number, steps: number, t: number, speed: number): n
   return from + steps * easeInOut(Math.max(0, t) / ms);
 }
 
+/** How long a plate rocks after landing at full `wobble`, ms. */
+export const PLATE_SETTLE_MS = 700;
+
+/** How long a plate takes to turn `steps` faces at `speed` a second and settle, ms. */
+export const plateMs = (steps: number, speed: number, wobble: number) =>
+  steps === 0 ? 0 : (steps * 1000) / speed + (wobble > 0 ? PLATE_SETTLE_MS : 0);
+
+/**
+ * Where a plate stands `t` ms into turning `steps` faces from `from`, as a face index whose
+ * fraction is how far through the half turn to the next face: an ease over the turn, then a
+ * decaying rock about the face it landed on.
+ */
+export function plateAt(
+  from: number,
+  steps: number,
+  t: number,
+  speed: number,
+  wobble: number,
+): number {
+  if (steps === 0 || t <= 0) return from;
+  const turning = (steps * 1000) / speed;
+  if (t < turning) return from + steps * easeInOut(t / turning);
+  const after = t - turning;
+  if (wobble <= 0 || after >= PLATE_SETTLE_MS) return from + steps;
+  const decay = Math.exp((-5 * after) / PLATE_SETTLE_MS);
+  return from + steps + 0.12 * wobble * decay * Math.sin((after / PLATE_SETTLE_MS) * 3 * Math.PI);
+}
+
 /** Which card a flap shows `t` ms into falling `steps` cards from `from`, and how far the next has fallen. */
 export function flapAt(
   from: number,
@@ -94,14 +126,14 @@ export function flapAt(
 }
 
 /**
- * Reels or flaps on `canvas`, which fills its CSS box: give it a width and height there, since
+ * Reels, flaps or plates on `canvas`, which fills its CSS box: give it a width and height there, since
  * its pixels follow its box.
  */
 export function createMechanical(canvas: HTMLCanvasElement, opts: MechanicalOptions): Mechanical {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('blinken: no 2D context for a mechanical readout');
   const kind = opts.kind;
-  const speed = opts.speed ?? (kind === 'reel' ? 12 : 14);
+  const speed = opts.speed ?? DEFAULT_SPEED[kind];
   const stagger = opts.stagger ?? 50;
   const align = opts.align ?? (kind === 'reel' ? 'right' : 'left');
   let shared: Partial<CellStyle> = { ...opts.style };
@@ -137,13 +169,16 @@ export function createMechanical(canvas: HTMLCanvasElement, opts: MechanicalOpti
   const at = (c: Cell, t: number) =>
     kind === 'reel'
       ? reelAt(c.from, c.steps, t - c.at, speed)
-      : flapAt(c.from, c.steps, t - c.at, speed).card;
-  const moving = (t: number) =>
-    cells.some(
-      (c) =>
-        c.steps > 0 &&
-        t - c.at < (kind === 'reel' ? reelMs(c.steps, speed) : (c.steps * 1000) / speed),
-    );
+      : kind === 'plate'
+        ? plateAt(c.from, c.steps, t - c.at, speed, styleOf(c).wobble)
+        : flapAt(c.from, c.steps, t - c.at, speed).card;
+  const lasts = (c: Cell) =>
+    kind === 'reel'
+      ? reelMs(c.steps, speed)
+      : kind === 'plate'
+        ? plateMs(c.steps, speed, styleOf(c).wobble)
+        : (c.steps * 1000) / speed;
+  const moving = (t: number) => cells.some((c) => c.steps > 0 && t - c.at < lasts(c));
 
   const draw = () => {
     const scale = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
@@ -164,6 +199,12 @@ export function createMechanical(canvas: HTMLCanvasElement, opts: MechanicalOpti
       if (kind === 'reel') {
         const pos = at(c, now);
         drawReel(ctx, c.glyphs, pos, box, style, scale, pos - at(c, now - frame));
+      } else if (kind === 'plate') {
+        const pos = at(c, now);
+        const k = Math.floor(pos);
+        const front = c.glyphs[((k % n) + n) % n] as Glyph;
+        const back = c.glyphs[(((k + 1) % n) + n) % n] as Glyph;
+        drawPlate(ctx, front, back, (pos - k) * Math.PI, box, style, scale);
       } else {
         const { card, phase } = flapAt(c.from, c.steps, now - c.at, speed);
         drawFlap(
@@ -231,7 +272,10 @@ export function createMechanical(canvas: HTMLCanvasElement, opts: MechanicalOpti
         const c = cells[k] as Cell;
         if (i < 0) continue;
         const n = c.glyphs.length;
-        const here = at(c, t) % n;
+        let here = ((at(c, t) % n) + n) % n;
+        // A plate rocking on its face counts as on it, or it would turn a whole round to get back.
+        if (kind === 'plate' && Math.abs(here - Math.round(here)) < 0.2)
+          here = Math.round(here) % n;
         // A reel caught between glyphs turns on from where it stands, to its glyph ahead.
         const steps = here % 1 === 0 ? stepsFrom(here, i, n) : (((i - here) % n) + n) % n;
         c.from = here;

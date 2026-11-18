@@ -22,6 +22,10 @@ export interface CellStyle {
   readonly shade: number;
   /** How much of the glyphs above and below a reel's window shows, as a share of a glyph. */
   readonly peek: number;
+  /** How thick a plate's edge shows as it turns side on, in CSS pixels. */
+  readonly depth: number;
+  /** How far a plate rocks past its face on landing and back, 0 to 1; 0 lands it dead. */
+  readonly wobble: number;
 }
 
 /** Each kind's look unless a readout or cell says otherwise. */
@@ -39,6 +43,8 @@ export const LOOKS = {
     split: null,
     shade: 0.75,
     peek: 0.3,
+    depth: 0,
+    wobble: 0,
   },
   flap: {
     font: '"Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -53,6 +59,24 @@ export const LOOKS = {
     split: '#000',
     shade: 0.6,
     peek: 0,
+    depth: 0,
+    wobble: 0,
+  },
+  plate: {
+    font: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+    weight: 800,
+    size: 0.55,
+    ink: '#f7f4ec',
+    face: '#1f45a8',
+    housing: '#0b0b0d',
+    gap: 6,
+    padding: 4,
+    radius: 6,
+    split: null,
+    shade: 0.7,
+    peek: 0,
+    depth: 6,
+    wobble: 0.5,
   },
 } as const satisfies Record<string, CellStyle>;
 
