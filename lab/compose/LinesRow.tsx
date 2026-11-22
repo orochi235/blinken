@@ -1,12 +1,12 @@
-import { type ControlRenderer, PropertyRow } from '@weasel-js/labkit';
+import { type LeafRenderer, PropertyRow } from '@weasel-js/labkit';
 import './LinesRow.css';
 
 /** The most lines the box grows to before it scrolls. */
 const TALLEST = 4;
 
 /** A message's row: a text box that takes a new line with Enter, as tall as its lines. */
-export const linesRow: ControlRenderer = Object.assign(
-  ({ value, setValue, pref, disabled }: Parameters<ControlRenderer>[0]) => {
+export const linesRow: LeafRenderer = Object.assign(
+  ({ value, setValue, pref, disabled }: Parameters<LeafRenderer>[0]) => {
     const text = typeof value === 'string' ? value : '';
     return (
       <PropertyRow

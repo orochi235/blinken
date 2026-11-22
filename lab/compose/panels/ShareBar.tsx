@@ -79,7 +79,7 @@ export function ShareBar() {
         </Button>
       )}
       <Dialog
-        isOpen={shown !== null}
+        open={shown !== null}
         onOpenChange={(open) => {
           if (!open) setShown(null);
         }}

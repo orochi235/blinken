@@ -1,12 +1,12 @@
-import { type ControlRenderer, PropertyRow } from '@weasel-js/labkit';
+import { type LeafRenderer, PropertyRow } from '@weasel-js/labkit';
 import './ColorsRow.css';
 import { cssOf } from '@/index.js';
 import { linesRow } from './LinesRow.js';
 import { numOf } from './schema.js';
 
 /** A ColorsParam's row: its label, with its description as a tooltip, then a swatch per color and buttons to add one or drop the last. */
-export const colorsRow: ControlRenderer = Object.assign(
-  ({ value, setValue, pref, disabled }: Parameters<ControlRenderer>[0]) => {
+export const colorsRow: LeafRenderer = Object.assign(
+  ({ value, setValue, pref, disabled }: Parameters<LeafRenderer>[0]) => {
     const colors = (value as readonly number[] | undefined) ?? [];
     const set = (next: number[]) => setValue(next);
     return (

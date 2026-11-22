@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { cssOf, EFFECTS, LOOK } from '@/index.js';
 import { RENDERERS } from '../ColorsRow.js';
 import { Panel } from '../Panel.js';
-import { DENSITY, effectTitle, numberField, numOf } from '../schema.js';
+import { effectTitle, numberField, numOf, SPACING } from '../schema.js';
 import { HOLD, withLook } from '../state.js';
 import { pickedOf, useCompose, useComposeStore, useEffects } from '../store.js';
 import { SceneLayers } from './SceneLayers.js';
@@ -124,7 +124,7 @@ export function SceneEditor() {
           auto={scene.hold === undefined ? OWN_HOLD : NONE}
           setConfig={set}
           draftConfig={set}
-          density={DENSITY}
+          spacing={SPACING}
           renderers={RENDERERS}
         />
       </MotifFrame>

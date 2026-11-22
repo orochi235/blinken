@@ -22,7 +22,7 @@ function PlainSelectStory({ label, disabled }: PlainSelectArgs) {
         options={OPTIONS}
         selectedKey={picked}
         onSelectionChange={setPicked}
-        isDisabled={disabled}
+        disabled={disabled}
       />
       <output className="forge-value">{JSON.stringify(picked)}</output>
     </div>

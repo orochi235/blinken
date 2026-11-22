@@ -41,7 +41,7 @@ export function IconButton({
   return (
     <Button
       iconOnly
-      ariaLabel={label}
+      aria-label={label}
       tooltip={label}
       variant="ghost"
       size="md"

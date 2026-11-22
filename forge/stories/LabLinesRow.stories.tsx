@@ -1,5 +1,5 @@
 import { RENDERERS } from '@lab/compose/ColorsRow.js';
-import { DENSITY, schemaFor } from '@lab/compose/schema.js';
+import { SPACING, schemaFor } from '@lab/compose/schema.js';
 import type { Meta, StoryObj } from '@weasel-js/forge';
 import { ControlPanel, f } from '@weasel-js/labkit';
 import { useState } from 'react';
@@ -21,7 +21,7 @@ function LinesRowStory({ label, start }: LinesRowArgs) {
   return (
     <div className="forge-stack lab-story-wide">
       <ControlPanel
-        density={DENSITY}
+        spacing={SPACING}
         schema={schema}
         config={{ text }}
         setConfig={set}

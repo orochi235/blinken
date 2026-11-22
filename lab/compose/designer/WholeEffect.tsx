@@ -1,7 +1,7 @@
 import { ControlPanel, f, isAuto } from '@weasel-js/labkit';
 import { useState } from 'react';
 import { type EffectSpec, ORDERS, type OrderBy } from '@/index.js';
-import { DENSITY, numberField, schemaFor } from '../schema.js';
+import { numberField, SPACING, schemaFor } from '../schema.js';
 import { BLEND, HOLD, LAG } from '../state.js';
 import { editEffect, renameEffect } from './edit.js';
 import { useDesigner } from './open.js';
@@ -58,7 +58,7 @@ export function WholeEffect({ name, spec }: { name: string; spec: EffectSpec }) 
     <ControlPanel
       // Remounts on a refused name, so the field drops the text it was refused.
       key={refusals}
-      density={DENSITY}
+      spacing={SPACING}
       schema={schema()}
       config={{
         name,

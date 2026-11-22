@@ -1,5 +1,5 @@
 import { Button } from '@weasel-js/labkit';
-import { Input, RangeSlider } from '@weasel-js/ui';
+import { Field, Input, Slider } from '@weasel-js/ui';
 import { type CSSProperties, useMemo, useState } from 'react';
 import {
   board as boardOf,
@@ -67,15 +67,16 @@ export function FontPanel({ setRows }: { setRows: (rows: number) => void }) {
           className="compose-font-height"
           title="Narrow the faces by how many rows tall their letters are."
         >
-          <RangeSlider
-            label="height"
-            minValue={SHORTEST}
-            maxValue={TALLEST}
-            step={1}
-            value={heights}
-            onChange={(v) => setHeights(Array.isArray(v) ? v : [v, v])}
-            formatOutput={(v) => (Array.isArray(v) ? `${v[0]}–${v[1]} rows` : `${v} rows`)}
-          />
+          <Field label="height" output={`${heights[0]}–${heights[1]} rows`}>
+            <Slider
+              aria-label="height"
+              min={SHORTEST}
+              max={TALLEST}
+              step={1}
+              thumbs={heights.map((value) => ({ value }))}
+              onInput={(next) => setHeights(next.map((t) => t.value))}
+            />
+          </Field>
         </span>
       </div>
       <div className="compose-rows compose-font-faces" role="radiogroup" aria-label="face">

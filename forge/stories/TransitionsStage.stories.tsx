@@ -1,10 +1,10 @@
 import { Stage } from '@lab/transitions/Stage.js';
 import { STAGE_TYPES } from '@lab/transitions/store.js';
 import './paint-stories.css';
-import { IconRegistryProvider } from '@weasel-js/core';
 import type { Meta, StoryObj } from '@weasel-js/forge';
+import { IconRegistryProvider } from '@weasel-js/icons/react';
 import { LabRoot } from '@weasel-js/labkit';
-import { kitIcons } from '@weasel-js/ui/kit-icons';
+import { kitIcons } from '@weasel-js/ui-canvas/kit-icons';
 import { TRANSITIONS, type TransitionName, type TypeName } from '@/index.js';
 
 interface StageArgs {

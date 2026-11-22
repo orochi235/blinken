@@ -85,4 +85,4 @@ export const numOf = (hex: string) => Number.parseInt(hex.slice(1, 7), 16);
 export const effectTitle = (name: string) => name.toUpperCase();
 
 /** How much room every settings panel in the lab gives its rows. */
-export const DENSITY = 'roomy' as const;
+export const SPACING = 'loose' as const;

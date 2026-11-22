@@ -1,4 +1,4 @@
-import { createHistory, type History, swapOp } from '@weasel-js/history';
+import { createHistory, createSwapOp, type History } from '@weasel-js/history';
 import type { ComposeState } from './state.js';
 
 /** The part of the state undo steps through. What is open and picked is view state, restored around each step. */
@@ -58,7 +58,13 @@ export function createUndo(host: UndoHost, limit = 200): Undo {
       const was = compositionOf(before);
       const now = compositionOf(host.get());
       if (JSON.stringify(was) === JSON.stringify(now)) return;
-      const op = swapOp({ name: 'compose', label: 'edit', before: was, after: now, emit: put });
+      const op = createSwapOp({
+        name: 'compose',
+        label: 'edit',
+        before: was,
+        after: now,
+        emit: put,
+      });
       history.recordEntry([op], 'edit', {
         selectionBefore: editingIds(before.editing),
         ...(gesture === undefined ? {} : { coalesceKey: gesture }),

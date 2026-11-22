@@ -1,7 +1,7 @@
 import { ControlPanel, isAuto } from '@weasel-js/labkit';
 import { effectOf, type ParamValue, tuningOf } from '@/index.js';
 import { RENDERERS } from '../ColorsRow.js';
-import { autoFieldOf, DENSITY, schemaFor, shownValues, storedValue } from '../schema.js';
+import { autoFieldOf, SPACING, schemaFor, shownValues, storedValue } from '../schema.js';
 import { pickedOf, useCompose, useComposeStore, useEffects } from '../store.js';
 
 /** The picked scene's effect's own settings, each at the effect's value until the scene sets it. */
@@ -51,7 +51,7 @@ export function SceneTuning() {
       auto={new Set(names.filter((k) => given[k] === undefined))}
       setConfig={set}
       draftConfig={set}
-      density={DENSITY}
+      spacing={SPACING}
       renderers={RENDERERS}
       className="compose-two-up"
       pack="pairs"

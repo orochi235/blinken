@@ -1,4 +1,4 @@
-import { type ControlRenderer, PropertyRow } from '@weasel-js/labkit';
+import { type LeafRenderer, PropertyRow } from '@weasel-js/labkit';
 import { Slider } from '@weasel-js/ui';
 import { type CSSProperties, useEffect, useRef } from 'react';
 import {
@@ -155,7 +155,7 @@ const textOf = (p: NumberParam, shown: number) => {
  * A NumberParam's row with a small dot-matrix readout: the kit's slider over the param's range,
  * as the panel shows it (scaled), its value on the readout beside it, which can be typed into.
  */
-export function marqueeSlider(p: NumberParam): ControlRenderer {
+export function marqueeSlider(p: NumberParam): LeafRenderer {
   const k = p.scale ?? 1;
   const min = times(p.min, k);
   const max = times(p.max, k);
@@ -165,7 +165,7 @@ export function marqueeSlider(p: NumberParam): ControlRenderer {
   const chars = Math.max(...[min, max].map((v) => textOf(p, v).length));
   const cols = rasterize('0'.repeat(chars), { face: FACE, style: STYLE }).cols + 4;
   return Object.assign(
-    ({ value, setValue, pref, disabled }: Parameters<ControlRenderer>[0]) => {
+    ({ value, setValue, pref, disabled }: Parameters<LeafRenderer>[0]) => {
       const v = typeof value === 'number' ? value : min;
       return (
         <PropertyRow
@@ -177,7 +177,7 @@ export function marqueeSlider(p: NumberParam): ControlRenderer {
         >
           <span className="marquee-slider">
             <Slider
-              ariaLabel={pref.name ?? p.label}
+              aria-label={pref.name ?? p.label}
               min={min}
               max={max}
               step={step}

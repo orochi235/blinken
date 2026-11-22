@@ -1,6 +1,6 @@
 import { DiagramView, type DiagramViewApi, diagramScene } from '@weasel-js/diagram';
 import { registerCanvasFont } from '@weasel-js/font';
-import { ToggleBar } from '@weasel-js/ui';
+import { SegmentedBar } from '@weasel-js/ui';
 import { useMemo, useRef, useState } from 'react';
 import { shelved, useLibrary } from '../library.js';
 import { Panel } from '../Panel.js';
@@ -60,9 +60,9 @@ export function EffectDiagram() {
       title="diagram"
       className="effects-diagram"
       actions={
-        <ToggleBar
+        <SegmentedBar
           size="sm"
-          ariaLabel="view"
+          aria-label="view"
           items={VIEWS.map((v) => ({ value: v, label: v, tooltip: TIPS[v] }))}
           value={view}
           onChange={(v) => {
@@ -79,8 +79,8 @@ export function EffectDiagram() {
               key={`${layout} ${places}`}
               ref={api}
               specs={specs}
-              selected={shown ? picked : wire}
-              onSelect={(id) => {
+              selection={shown ? picked : wire}
+              onSelectionChange={(id) => {
                 setWire(id && !partOf(id) ? id : null);
                 designer.setPicked(id && partOf(id) ? id : undefined);
               }}

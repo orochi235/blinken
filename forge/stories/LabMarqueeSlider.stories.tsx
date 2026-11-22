@@ -1,5 +1,5 @@
 import { marqueeSlider } from '@lab/compose/MarqueeSlider.js';
-import { DENSITY, times } from '@lab/compose/schema.js';
+import { SPACING, times } from '@lab/compose/schema.js';
 import type { Meta, StoryObj } from '@weasel-js/forge';
 import { ControlPanel, f, resolveConfigSchema } from '@weasel-js/labkit';
 import { useMemo, useState } from 'react';
@@ -41,7 +41,7 @@ function MarqueeSliderStory({ label, min, max, step, value, unit, scale }: Marqu
   return (
     <div className="forge-stack lab-story-wide">
       <ControlPanel
-        density={DENSITY}
+        spacing={SPACING}
         schema={schema}
         config={{ n }}
         setConfig={set}

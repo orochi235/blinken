@@ -1,7 +1,7 @@
 import { ControlPanel } from '@weasel-js/labkit';
 import { LAYERS, type LayerName, MODULATORS, type ParamValue, values } from '@/index.js';
 import { RENDERERS } from '../ColorsRow.js';
-import { DENSITY, fieldsOf, schemaFor, shownValues, storedValue } from '../schema.js';
+import { fieldsOf, SPACING, schemaFor, shownValues, storedValue } from '../schema.js';
 import { sceneLayerOf, withLayer } from '../state.js';
 import { pickedOf, useCompose, useComposeStore } from '../store.js';
 import '../Row.css';
@@ -76,7 +76,7 @@ export function SceneLayers() {
                     }))
                   }
                   renderers={RENDERERS}
-                  density={DENSITY}
+                  spacing={SPACING}
                 />
               </div>
             </div>
