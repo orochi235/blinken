@@ -11,3 +11,4 @@ playwright-report/
 bench/runs/
 .onto-out/
 dist-player/
+.alpo.local.json

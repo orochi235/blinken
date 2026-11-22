@@ -15,16 +15,17 @@ What a session picking up blinken needs that the code and `TODO.md` don't alread
 
 ## How the lab runs
 
-- `weasel.config.ts` serves `@weasel-js/*` from `~/src/weasel`'s built `dist` by default
-  (`WEASEL=npm` opts out), as `blits.config.ts` does for blits. A package changed in weasel
-  needs `npm run build -w @weasel-js/<pkg>` before the lab sees it, and another session's stale
-  `dist` can break the lab with "does not provide an export named …"; rebuild that package.
+- The lab and forge take `@weasel-js/*` from npm unless `alpo link weasel` serves them from
+  `~/src/weasel`'s built `dist` (see `~/src/alpo/README.md`; `ALPO_WEASEL=npm` opts out for one
+  run). Linked, a package changed in weasel needs `npm run build -w @weasel-js/<pkg>` before the
+  lab sees it, and another session's stale `dist` can break the lab with "does not provide an
+  export named …"; rebuild that package.
 - `store.ts` keeps its state and the attached sign in `import.meta.hot.data`, so hot reloads keep
   the sign attached.
 
 - `npm run forge` serves the forge workshop (`@weasel-js/forge`) on port 4887: each piece alone, with
-  controls, from the stories in `forge/stories`. Like the lab, it serves weasel from the checkout
-  beside blinken, plugin included, so the two halves of forge always match.
+  controls, from the stories in `forge/stories`. Linked, its workshop comes from the weasel
+  checkout but its vite plugin still loads from npm.
 
 ## Decisions made in conversation
 

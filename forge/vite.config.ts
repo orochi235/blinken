@@ -1,16 +1,10 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { alpo } from '@msb235/alpo/vite';
 import react from '@vitejs/plugin-react';
+import { forge } from '@weasel-js/forge/vite';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import { blitsAlias, src } from '../blits.config.ts';
-import { WEASEL, weaselCheckout } from '../weasel.config.ts';
-
-// The plugin and the workshop it serves come from the same weasel: the checkout's where the lab uses it.
-const { forge } = (
-  WEASEL
-    ? await import(join(WEASEL, 'packages/forge/dist/vite/index.js'))
-    : await import('@weasel-js/forge/vite')
-) as typeof import('@weasel-js/forge/vite');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -19,7 +13,7 @@ export default defineConfig({
   root,
   cacheDir: join(root, 'node_modules/.vite-forge'),
   plugins: [
-    weaselCheckout(),
+    alpo(),
     react(),
     forge({
       stories: ['forge/stories/**/*.stories.tsx'],
