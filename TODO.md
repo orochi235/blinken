@@ -37,3 +37,24 @@ What the GPU work left, from the branch's last session (2026-11-04). The design 
 - The play page's blits panel pill (`mount()` from `@msb235/blits-panel`, dev only) opens in the top-left corner, over the lab shell's page switcher; it can be dragged off it. Moving its default corner is blits-panel's call (2026-11-06).
 - `wave` on a 7-row sign clips a letter's top or bottom row at each step, since the font leaves no spare rows; it reads cleanly from 9 rows up.
 - `swarm` on a message about as wide as the sign fills it with in-flight dots, so the scatter reads as a haze rather than separate dots.
+
+## Use labkit's hash links and bare view
+
+weasel's labkit is gaining `@weasel-js/labkit/link` and `bareOf` (weasel batch 2026-11-26, unreleased).
+- `packLink`/`unpackLink`/`useHashLink` keep a lab's state in the URL hash. They're versioned: a link
+  from a newer version is refused with a report of what was dropped, and an older one goes through
+  `migrate`. The codec is JSON or a binary one you supply. Writing the hash never creates undo steps.
+- `bareOf` reads `?bare`, `?bare=still[=<ms>]` and `bg` (3, 4, 6 or 8 hex digits), beside labkit's
+  `still` and `present`.
+
+Old links with no version prefix read as version 0 and go through `migrate`, so existing shared links
+can keep working. Once a weasel release carries this, drop this repo's own copy: `lab/compose/share.ts`, `lab/paint/share.ts` and `base64url.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older `FORMAT`s. Closes when the
+lab uses labkit's.
+
+## Move onto blits' show schema
+
+blits `main` has `@msb235/blits/show` (merged 2026-11-26, unreleased): a plain-data `Show` of `Cue`s,
+and `play(mix, show, kinds)`, which cues each one on a mix. Slot cues compile to `mix.arc`. The
+planned order across repos is x-xstitch and x-pcb, then beamos, then blinken, then klieg. blits'
+`docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. An effect-level `order` (one arc per group, at a lag) has no field, so it stays a compile step in front of `play`. Closes when this
+repo schedules through `play`.
