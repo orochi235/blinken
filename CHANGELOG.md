@@ -4,7 +4,7 @@ This package follows [semver](https://semver.org): before 1.0.0 a breaking chang
 version, and anything else the patch. Each release lists its changes as **Breaking**, **Added** and
 **Fixed**, and the release workflow refuses a tag with no section here.
 
-## Unreleased
+## 0.3.0
 
 **Breaking**
 
@@ -18,6 +18,8 @@ version, and anything else the patch. Each release lists its changes as **Breaki
 
 - `showOf` turns staged scenes into one blits show with the kinds that play it, and `kindsOf` gives
   a staged effect's kinds.
+- `createMarquee` takes a `transport`: a clock its host syncs, which the sign plays on without
+  advancing it, so a sign can keep time with the page's other mixes.
 
 - Readout types copying real parts, segment layout, character set and color: `dl3422` (22 segments
   with descenders), `dl2416`, `dl3416`, `hdsp2000`, `hdsp211x`, `dl330m`, `hp50827415` and `dl34`.
@@ -44,6 +46,10 @@ version, and anything else the patch. Each release lists its changes as **Breaki
 
 **Fixed**
 
+- A WebGL sign destroyed on a canvas no longer leaves it drawn as a white placeholder while its
+  context is lost: the canvas is hidden until the next sign there gets the context back.
+- A layer turned off while it was fading out is retired, rather than coming back when the fade is
+  reversed.
 - Over a white page, a lit dot on the `clear` or `none` housing keeps its color instead of reading
   as a pale ring: its white core is fainter on a housing that lays lights over the page.
 - A sign or surface whose canvas would pass the backend's texture limit (8192 device pixels a
