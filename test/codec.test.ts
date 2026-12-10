@@ -130,8 +130,8 @@ describe('packed links', () => {
     for (const [name, spec] of Object.entries(EFFECTS)) {
       const got = back.effects[`${name} copy`] as typeof spec;
       expect(got.about, name).toBe(spec.about);
-      expect(JSON.stringify(stageEffect(got, at, AMBER).arcs), name).toBe(
-        JSON.stringify(stageEffect(spec, at, AMBER).arcs),
+      expect(JSON.stringify(stageEffect(got, at, AMBER).cues), name).toBe(
+        JSON.stringify(stageEffect(spec, at, AMBER).cues),
       );
     }
   });
@@ -215,8 +215,8 @@ describe('packed links', () => {
     expect(Object.keys(play.program[0]?.layers ?? {})).toEqual(['rainbow']);
     const at = placeText(board(80, 7), 'YOU');
     const back = decode(encode(play)).state;
-    expect(JSON.stringify(stageEffect(back.effects['1'] as never, at, AMBER).arcs)).toBe(
-      JSON.stringify(stageEffect(copies().effects['roll copy'] as never, at, AMBER).arcs),
+    expect(JSON.stringify(stageEffect(back.effects['1'] as never, at, AMBER).cues)).toBe(
+      JSON.stringify(stageEffect(copies().effects['roll copy'] as never, at, AMBER).cues),
     );
     const json = Buffer.from(JSON.stringify(shareOf(play))).toString('base64url');
     expect(encode(play).length).toBeLessThan(json.length / 4);

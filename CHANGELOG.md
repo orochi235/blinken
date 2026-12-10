@@ -6,7 +6,18 @@ version, and anything else the patch. Each release lists its changes as **Breaki
 
 ## Unreleased
 
+**Breaking**
+
+- Programs and effects play through blits' show schema (`@msb235/blits/show`), and blinken needs
+  blits 1.9.0 or later. A `StagedEffect` carries `cues`, its arcs as blits arc cues whose pieces are
+  data (`move:<name>` and `mod:<name>` kinds with their settings, order or spread), and the
+  `staging` its kinds read, in place of `arcs`. `cueEffect` returns the owner it plays the effect
+  under.
+
 **Added**
+
+- `showOf` turns staged scenes into one blits show with the kinds that play it, and `kindsOf` gives
+  a staged effect's kinds.
 
 - Readout types copying real parts, segment layout, character set and color: `dl3422` (22 segments
   with descenders), `dl2416`, `dl3416`, `hdsp2000`, `hdsp211x`, `dl330m`, `hp50827415` and `dl34`.

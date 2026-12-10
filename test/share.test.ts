@@ -218,7 +218,7 @@ describe('share', () => {
       const want = stageEffect(spec, at, 0xff9a2e);
       const got = stageEffect(back.effects[`${name} copy`] as typeof spec, at, 0xff9a2e);
       expect(got.ms, name).toBe(want.ms);
-      expect(JSON.stringify(got.arcs), name).toBe(JSON.stringify(want.arcs));
+      expect(JSON.stringify(got.cues), name).toBe(JSON.stringify(want.cues));
       expect(got.warnings, name).toEqual(want.warnings);
     }
   });

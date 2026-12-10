@@ -1,8 +1,17 @@
 import { type Handle, type Mix, type Patch, patch, type Signal } from '@msb235/blits';
+import {
+  type Cue,
+  type Json,
+  type Kind,
+  type KindCue,
+  play as playShow,
+  type Show,
+} from '@msb235/blits/show';
 import { type Board, everyOf, type Pose, type Subject } from './board.js';
 import { EFFECTS, LAYERS, type LayerSpec } from './builtins.js';
-import { cueEffect, type EffectSpec, type StagedEffect, stageEffect } from './effects.js';
+import { type EffectSpec, namesOf, type StagedEffect, stageEffect } from './effects.js';
 import { type Look, rasterize } from './font.js';
+import { kindsFor } from './kinds.js';
 import { MODULATORS, type Modulator, type ModulatorName } from './modulators/index.js';
 import { onGpu, ranked, stretch } from './modulators/shader.js';
 import { type Placed, place, placeText, rankOf } from './orders.js';
@@ -81,6 +90,8 @@ export interface StagedScene {
 /** A layer staged for one scene: its modulator stretched to one pass of the scene's length. */
 export interface StagedLayer {
   readonly name: string;
+  /** The layer as data, which its show cue carries. */
+  readonly spec: LayerSpec;
   readonly patch: Patch<Subject, Pose>;
   readonly subjects: readonly Subject[];
   readonly weight: number;
@@ -100,7 +111,7 @@ export function stageProgram(
   return scenes.flatMap((scene, i) => {
     const effect = effectOf(scene, effects);
     const at = placeText(b, scene.text, scene);
-    const s = stageEffect(tuned(effect, scene.params), at, scene.hex, scene.hold, gpu);
+    const s = stageEffect(tuned(effect, scene.params), at, scene.hex, scene.hold, gpu, i);
     if (s.ms <= 0) return [];
     const layers = Object.entries(scene.layers ?? {}).flatMap(([name, layer]) => {
       const spec = layerOf(name, layer);
@@ -111,22 +122,57 @@ export function stageProgram(
 }
 
 /**
- * Cues staged scenes under a program owner of its own, each on an owner of its own where the one
+ * Staged scenes as one show, each scene's arcs where the one before it ends, and its layers playing
+ * one pass across it; and the kinds that play it, each piece's by the scene its params name.
+ */
+export function showOf(staged: readonly StagedScene[]): {
+  show: Show;
+  kinds: Record<string, Kind<Subject, Pose>>;
+} {
+  const cues: Cue[] = [];
+  const byScene = new Map<number, StagedScene>();
+  let start = 0;
+  for (const scene of staged) {
+    byScene.set(scene.scene, scene);
+    const { staged: s, name } = scene;
+    for (const cue of s.cues) {
+      const label = cue.name === undefined ? name : `${name} ${cue.name}`;
+      cues.push({ ...cue, name: label, start: start + ((cue.start as number | undefined) ?? 0) });
+    }
+    for (const l of scene.layers)
+      cues.push({
+        kind: 'layer',
+        name: l.name,
+        start,
+        length: s.ms,
+        params: { scene: scene.scene, layer: l.spec as unknown as Json },
+      });
+    start += s.ms;
+  }
+  const stagingOf = (n: number) => (byScene.get(n) as StagedScene).staged.staging;
+  const kinds = kindsFor(stagingOf, new Set(staged.flatMap((s) => namesOf(s.staged))));
+  kinds.layer = (params, { cue, length }) => {
+    const { at, gpu } = stagingOf(params.scene as number);
+    const l = stageLayer(
+      at.board,
+      (cue as KindCue).name as string,
+      params.layer as unknown as LayerSpec,
+      length as number,
+      at,
+      gpu,
+    );
+    return { patch: l.patch, subjects: l.subjects, weight: l.weight };
+  };
+  return { show: { name: 'program', cues }, kinds };
+}
+
+/**
+ * Plays staged scenes as one show under a program owner of its own, each scene where the one
  * before it ends, and returns the program owner, done after the last scene.
  */
 export function cueProgram(m: Mix<Subject, Pose>, staged: readonly StagedScene[]): Handle<Subject> {
-  const program = m.owns({ name: 'program' });
-  let start = 0;
-  for (const { staged: s, name, layers } of staged) {
-    const owner = m.owns({ owner: program, start, name });
-    cueEffect(m, owner, s, name);
-    for (const l of layers)
-      m.cue({ owner, name: l.name, patch: l.patch, subjects: l.subjects, weight: l.weight });
-    start += s.ms;
-  }
-  // An owner holding nothing would stay until faded.
-  if (start === 0) program.fade({ over: 0 });
-  return program;
+  const { show, kinds } = showOf(staged);
+  return playShow(m, show, kinds);
 }
 
 /**
@@ -177,7 +223,7 @@ function stageLayer(
   const { patch: cycle, subjects } = layerPatch(b, layer, at, gpu);
   const weight = layer.weight ?? 1;
   const shaded = stretch(cycle, ms);
-  if (shaded) return { name, patch: shaded, subjects, weight };
+  if (shaded) return { name, spec: layer, patch: shaded, subjects, weight };
   const cycles = ms / Math.max(1, cycle.duration);
   if (cycle.form !== 'fn') throw new Error(`blinken: layer ${name} is not a plain patch`);
   const stretched = patch<Subject, Pose>(
@@ -185,7 +231,7 @@ function stageLayer(
     (phase, subject, setting) => cycle.at((phase * cycles) % 1, subject, setting),
     { writes: cycle.writes, ...(cycle.kit && { kit: cycle.kit }) },
   );
-  return { name, patch: stretched, subjects, weight };
+  return { name, spec: layer, patch: stretched, subjects, weight };
 }
 
 /** Cues a layer's modulator looping on its subjects for good, weighted by `weight`. */

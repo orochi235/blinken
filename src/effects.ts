@@ -1,6 +1,7 @@
-import { type ArcSpec, type ArcVoice, type Handle, type Mix, patch } from '@msb235/blits';
+import type { ArcVoice, Handle, Mix, OwnerHandle } from '@msb235/blits';
+import { type ArcCue, type Kind, play, type Piece as ShowPiece } from '@msb235/blits/show';
 import type { Pose, Subject } from './board.js';
-import { solid } from './modulators/color.js';
+import { kindOf, kindsFor, paramsOf, type Staging } from './kinds.js';
 import { MODULATORS } from './modulators/index.js';
 import { SLOTS, type Slot } from './moves/index.js';
 import { groupsOf, type Order, type Placed, rowsToShow } from './orders.js';
@@ -36,9 +37,15 @@ export interface EffectSpec {
   readonly params?: Readonly<Record<string, EffectParam>>;
 }
 
-/** An effect as the arcs that play it, each with its start on the owner's clock. */
+/**
+ * An effect as the show that plays it: an arc cue per group, each at its start on the owner's
+ * clock, whose pieces are its moves and modulators as data. `kindsOf` gives the kinds that make
+ * their voices, from `staging`.
+ */
 export interface StagedEffect {
-  readonly arcs: readonly { readonly spec: ArcSpec<Subject, Pose>; readonly start: number }[];
+  readonly cues: readonly ArcCue[];
+  /** What its kinds read besides their params. */
+  readonly staging: Staging;
   /** How long it keeps the sign, from the owner's 0. */
   readonly ms: number;
   /**
@@ -95,20 +102,15 @@ function stopsOf(waits: readonly (Wait & { readonly from: number })[]): Stop[] {
   ].sort((a, b) => a.at - b.at);
 }
 
-/** A modulator setting `tint` outweighs the scene color rather than averaging with it evenly. */
-const TINT_WEIGHT = 3;
-
 const lengthOf = (v: ArcVoice<Subject, Pose>) => v.duration ?? v.patch.duration;
 
 const onCells = (piece: Piece) => 'mod' in piece && MODULATORS[piece.mod].on === 'cells';
 
-const weighed = ({ voice, writes }: StagedPiece): ArcVoice<Subject, Pose> =>
-  writes.includes('tint') && voice.weight === undefined ? { ...voice, weight: TINT_WEIGHT } : voice;
-
 /**
- * An effect staged for a message in a color: its arcs, how long it lasts, and what to warn about.
+ * An effect staged for a message in a color: its cues, how long it lasts, and what to warn about.
  * `hold` overrides the effect's own. Staged for the gpu engine (`gpu`), its moves are shader
- * patches where they can be.
+ * patches where they can be. `scene` is the number its pieces carry, for a program to tell its
+ * scenes' pieces apart.
  */
 export function stageEffect(
   effect: EffectSpec,
@@ -116,6 +118,7 @@ export function stageEffect(
   hex: number,
   hold?: number,
   gpu = false,
+  scene = 0,
 ): StagedEffect {
   const groups = effect.order ? groupsOf(effect.order, at) : [at.board.dots];
   const lag = duration(effect.order?.lag) ?? 0;
@@ -158,41 +161,75 @@ export function stageEffect(
   const [enter = 0, , exit = 0] = lengths;
   const ms = span + enter + held + exit;
 
-  /** An arc of `parts`, a `pin` voice in every part the effect has holding it to the shared lengths. */
+  /** An arc of each slot's pieces, kept by `keep`, a `pin` piece in every part holding it to the shared lengths. */
   const arcOf = (
-    parts: readonly (readonly StagedPiece[])[],
-    pin: Omit<ArcVoice<Subject, Pose>, 'duration'>,
+    group: number,
+    keep: (piece: Piece) => boolean,
+    pin: ShowPiece,
     active: number,
     start: number,
-  ) => {
-    const spec: { -readonly [K in Slot]?: ArcVoice<Subject, Pose>[] } = {};
+    name: string | undefined,
+  ): ArcCue => {
+    const cue: { -readonly [K in Slot]?: ShowPiece[] } = {};
     SLOTS.forEach((slot, s) => {
       if (lists[s]?.length === 0) return;
-      const duration = s === 1 ? active : (lengths[s] as number);
-      spec[slot] = [{ ...pin, duration }, ...(parts[s] ?? []).map(weighed)];
+      const length = s === 1 ? active : (lengths[s] as number);
+      const pieces = (lists[s] ?? []).flatMap((piece, i) => {
+        if (!keep(piece)) return [];
+        const length = first[s]?.[i]?.voice.duration;
+        return [
+          {
+            kind: kindOf(piece),
+            params: paramsOf(piece, { scene, group, slot }),
+            ...(length !== undefined && { length }),
+          },
+        ];
+      });
+      cue[slot] = [{ ...pin, length }, ...pieces];
     });
     return {
-      spec: { ...spec, hold: active, blend: duration(effect.blend) ?? 0 } as ArcSpec<Subject, Pose>,
-      start,
+      ...(name !== undefined && { name }),
+      ...(start !== 0 && { start }),
+      ...cue,
+      hold: active,
+      blend: duration(effect.blend) ?? 0,
     };
   };
 
-  const color = solid(Math.max(1, ms), hex, gpu);
-  const dots = (pieces: readonly StagedPiece[], s: number) =>
-    pieces.filter((_, i) => !onCells(pieceAt(s, i)));
+  const total = Math.max(1, ms);
+  const dots = (piece: Piece) => !onCells(piece);
   const staged = groups.map((subjects, g) =>
-    g === 0 ? first.map(dots) : stageAll(subjects, (piece) => !onCells(piece)),
+    g === 0
+      ? first.map((pieces, s) => pieces.filter((_, i) => dots(pieceAt(s, i))))
+      : stageAll(subjects, dots),
   );
-  // The scene color spans each group's arc as one voice layered into every part.
-  const arcs = groups.map((subjects, g) =>
-    arcOf(staged[g] ?? [], { patch: color, subjects }, held, g * lag),
+  const cellPieces = first.some((pieces, s) => pieces.some((_, i) => onCells(pieceAt(s, i))));
+  const count = groups.length + (cellPieces ? 1 : 0);
+  const nameOf = (i: number) => (count > 1 ? String(i) : undefined);
+  // The scene color spans each group's arc as one piece layered into every part.
+  const cues = groups.map((_, g) =>
+    arcOf(
+      g,
+      dots,
+      { kind: 'color', params: { scene, group: g, hex, ms: total } },
+      held,
+      g * lag,
+      nameOf(g),
+    ),
   );
   // Border cells are one subject set for the whole effect: one arc, its active over every group's.
-  const cells = first.map((pieces, s) => pieces.filter((_, i) => onCells(pieceAt(s, i))));
-  if (cells.some((pieces) => pieces.length > 0)) {
-    const blank = patch<Subject, Pose>(Math.max(1, ms), () => ({}), { writes: [] });
-    arcs.push(arcOf(cells, { patch: blank, subjects: at.board.cells }, held + span, 0));
-  }
+  if (cellPieces)
+    cues.push(
+      arcOf(
+        0,
+        onCells,
+        { kind: 'blank', params: { scene, ms: total } },
+        held + span,
+        0,
+        nameOf(groups.length),
+      ),
+    );
+  const staging: Staging = { at, groups, hold: given, joins, gpu };
   const parts = {
     enter: { start: 0, ms: enter + span },
     active: { start: enter + span, ms: Math.max(0, held - span) },
@@ -214,18 +251,35 @@ export function stageEffect(
     const limits = (first[s] ?? []).flatMap((p) => (p.fall === undefined ? [] : [p.fall]));
     if (limits.length > 0) falls[slot] = Math.min(...limits);
   });
-  return { arcs, ms, parts, warnings, stops, falls };
+  return { cues, staging, ms, parts, warnings, stops, falls };
 }
 
-/** Cues a staged effect's arcs under `owner`, each at its start; one of several is named by its index. */
+/**
+ * Plays a staged effect's show under `owner`, on an owner of its own; its arc is named `name`, or
+ * each of several `name` and its index.
+ */
 export function cueEffect(
   m: Mix<Subject, Pose>,
-  owner: Handle<Subject>,
+  owner: OwnerHandle<Subject>,
   staged: StagedEffect,
   name: string,
-): void {
-  const many = staged.arcs.length > 1;
-  staged.arcs.forEach(({ spec, start }, i) => {
-    m.arc({ ...spec, name: many ? `${name} ${i}` : name, owner, start });
-  });
+): Handle<Subject> {
+  const cues = staged.cues.map((cue) => ({
+    ...cue,
+    name: cue.name === undefined ? name : `${name} ${cue.name}`,
+  }));
+  return play(m, { cues }, kindsOf(staged), { owner });
 }
+
+/** The kind names a staged effect's pieces play. */
+export const namesOf = (staged: StagedEffect): string[] =>
+  staged.cues.flatMap((cue) =>
+    SLOTS.flatMap((slot) => {
+      const part = cue[slot];
+      return part === undefined ? [] : (Array.isArray(part) ? part : [part]).map((p) => p.kind);
+    }),
+  );
+
+/** The kinds that play a staged effect's show. */
+export const kindsOf = (staged: StagedEffect): Record<string, Kind<Subject, Pose>> =>
+  kindsFor(() => staged.staging, namesOf(staged));

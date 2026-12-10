@@ -1,4 +1,4 @@
-import { type Mix, mix } from '@msb235/blits';
+import { type ArcVoice, type Mix, mix } from '@msb235/blits';
 import { describe, expect, it } from 'vitest';
 import { board, KIT, type Pose, type Subject } from '@/board.js';
 import { EFFECTS, type EffectName } from '@/builtins.js';
@@ -7,6 +7,7 @@ import { rasterize } from '@/font.js';
 import { MOVES } from '@/moves/index.js';
 import { place } from '@/orders.js';
 import { values } from '@/params.js';
+import { voicesOf } from './support/voices.js';
 
 const b = board(80, 7);
 const HEX = 0xff9a2e;
@@ -108,11 +109,11 @@ describe('EFFECTS', () => {
   });
 
   it('fall drops columns in and out at different random times', () => {
-    const { arcs } = stageEffect(EFFECTS.fall, at('HELLO'), HEX);
-    expect(arcs).toHaveLength(1);
-    const voice = (part: unknown) => (Array.isArray(part) ? part : [part])[1];
-    const din = voice(arcs[0]?.spec.enter).stagger as (s: Subject) => number;
-    const dout = voice(arcs[0]?.spec.exit).stagger as (s: Subject) => number;
+    const staged = stageEffect(EFFECTS.fall, at('HELLO'), HEX);
+    expect(staged.cues).toHaveLength(1);
+    const voice = (part: unknown) => voicesOf(staged, part)[1] as ArcVoice<Subject, Pose>;
+    const din = voice(staged.cues[0]?.enter).stagger as (s: Subject) => number;
+    const dout = voice(staged.cues[0]?.exit).stagger as (s: Subject) => number;
     const ins = b.dots.slice(0, 80).map(din);
     const outs = b.dots.slice(0, 80).map(dout);
     expect(new Set(ins).size).toBe(80);

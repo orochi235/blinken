@@ -51,10 +51,10 @@ Old links with no version prefix read as version 0 and go through `migrate`, so 
 can keep working. Once a weasel release carries this, drop this repo's own copy: `lab/compose/share.ts`, `lab/paint/share.ts` and `base64url.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older `FORMAT`s. Closes when the
 lab uses labkit's.
 
-## Move onto blits' show schema
+## Shader tests fail against blits `main`
 
-blits `main` has `@msb235/blits/show` (merged 2026-11-26, unreleased): a plain-data `Show` of `Cue`s,
-and `play(mix, show, kinds)`, which cues each one on a mix. Slot cues compile to `mix.arc`. The
-planned order across repos is x-xstitch and x-pcb, then beamos, then blinken, then klieg. blits'
-`docs/show.md` rewrites this repo's schema as a `Show` and lists what doesn't fit. An effect-level `order` (one arc per group, at a lag) has no field, so it stays a compile step in front of `play`. Closes when this
-repo schedules through `play`.
+Run on the fleet with `../blits` sent along (`.onto/tests` `with:`, 2026-12-09), four tests fail at
+blinken's own HEAD as well as after the show move: `modulator-shaders.test.ts` for `flash`, `pulse`
+and `hue-cycle` (the shader's `at` reads 1 where the patch reads 0), and `program.test.ts` "plays a
+stretched shader layer as the plain stretch did" (0.40650585 against 0.40650584). Earlier fleet runs
+passed only because nodes used a November blits copy. Closes when they pass against blits `main`.

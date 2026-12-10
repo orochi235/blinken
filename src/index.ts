@@ -34,6 +34,7 @@ export {
 } from './draw.js';
 export {
   type EffectSpec,
+  kindsOf,
   type StagedEffect,
   type Stop,
   type Stretch,
@@ -64,6 +65,7 @@ export {
   triangleAt,
   triangleUnder,
 } from './grid.js';
+export type { Staging } from './kinds.js';
 export type { LayerOption } from './layers.js';
 export { createMarquee } from './marquee.js';
 export type { Follow, FrameCost, Marquee, MarqueeOptions } from './marquee-api.js';
@@ -112,7 +114,15 @@ export {
   writesOf,
 } from './pieces.js';
 export { ALIKE, alikeOf, type Channel, PLANES, type Plane, planeOf } from './planes.js';
-export { cueLayer, effectOf, layerOf, play, type Scene, type SceneLayer } from './program.js';
+export {
+  cueLayer,
+  effectOf,
+  layerOf,
+  play,
+  type Scene,
+  type SceneLayer,
+  showOf,
+} from './program.js';
 export type {
   Readout,
   ReadoutDefect,

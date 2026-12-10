@@ -6,6 +6,7 @@ import { rasterize } from '@/font.js';
 import { MOVES, type MoveName } from '@/moves/index.js';
 import { groupsOf, place } from '@/orders.js';
 import { values } from '@/params.js';
+import { voicesOf } from './support/voices.js';
 
 const b = board(40, 7);
 const at = { ...place(b, rasterize('ABC')), label: 'ABC' };
@@ -37,16 +38,13 @@ const litNow = (m: Mix<Subject, Pose>, t: number) => {
   return b.dots.map((d) => m.probe(d).lit);
 };
 
-const voicesOf = (part: unknown) =>
-  (Array.isArray(part) ? part : [part]) as ArcVoice<Subject, Pose>[];
-
 describe('stageEffect', () => {
   it('stages flip-shaped data as one arc per letter, a lag apart', () => {
-    const { arcs } = stageEffect(flip, at, HEX);
-    expect(arcs.map((a) => a.start)).toEqual([0, 90, 180]);
+    const staged = stageEffect(flip, at, HEX);
+    expect(staged.cues.map((c) => c.start ?? 0)).toEqual([0, 90, 180]);
     const groups = groupsOf({ by: 'letter' }, at);
-    arcs.forEach((a, i) => {
-      for (const v of voicesOf(a.spec.enter)) expect(v.subjects).toEqual(groups[i]);
+    staged.cues.forEach((c, i) => {
+      for (const v of voicesOf(staged, c.enter)) expect(v.subjects).toEqual(groups[i]);
     });
   });
 
@@ -78,7 +76,7 @@ describe('stageEffect', () => {
     expect(stageEffect(flip, at, HEX).ms).toBe(180 + FOLD + TUMBLE + FOLD);
     expect(stageEffect({ ...flip, hold: 500 }, at, HEX).ms).toBe(180 + FOLD + 500 + FOLD);
     const plain = stageEffect({ name: 'p', enter: { move: 'unfold' } }, at, HEX);
-    expect(plain.arcs).toHaveLength(1);
+    expect(plain.cues).toHaveLength(1);
     expect(plain.ms).toBe(FOLD);
 
     const m = cued(flip);
@@ -89,7 +87,7 @@ describe('stageEffect', () => {
   it('overrides the hold from the scene', () => {
     const staged = stageEffect({ ...flip, hold: 500 }, at, HEX, 800);
     expect(staged.ms).toBe(180 + FOLD + 800 + FOLD);
-    for (const a of staged.arcs) expect(a.spec.hold).toBe(800);
+    for (const c of staged.cues) expect(c.hold).toBe(800);
     const m = cued({ ...flip, hold: 500 }, 800);
     const coast = m.marks(0, 10_000).find((k) => k.mark === 'coast' && k.name === 'flip 0');
     expect(coast?.timestamp).toBe(FOLD + 800);
@@ -190,7 +188,7 @@ describe('what an effect draws', () => {
       HEX,
       500,
     );
-    const voices = voicesOf(staged.arcs[0]?.spec.active);
+    const voices = voicesOf(staged, staged.cues[0]?.active);
     const palette = voices.find((v) => v.patch.writes.includes('tint') && v.weight !== undefined);
     expect(palette?.weight).toBe(3);
     expect(voices.filter((v) => v.patch.writes.includes('tint'))).toHaveLength(2);
@@ -211,13 +209,13 @@ describe('what an effect draws', () => {
   it('plays a border-cell modulator on one arc of its own, across every group', () => {
     const effect: EffectSpec = { ...flip, active: [{ move: 'tumble' }, { mod: 'chase' }] };
     const staged = stageEffect(effect, at, HEX);
-    const onCells = staged.arcs.filter((a) =>
-      voicesOf(a.spec.active).some((v) => v.subjects === b.cells),
+    const onCells = staged.cues.filter((c) =>
+      voicesOf(staged, c.active).some((v) => v.subjects === b.cells),
     );
-    expect(staged.arcs).toHaveLength(4);
+    expect(staged.cues).toHaveLength(4);
     expect(onCells).toHaveLength(1);
-    expect(onCells[0]?.start).toBe(0);
-    expect(onCells[0]?.spec.hold).toBe(180 + TUMBLE);
+    expect(onCells[0]?.start ?? 0).toBe(0);
+    expect(onCells[0]?.hold).toBe(180 + TUMBLE);
     expect(staged.ms).toBe(180 + FOLD + TUMBLE + FOLD);
     // Still lit while the last letter tumbles, past where letter 0's active ends.
     const m = cued(effect);
