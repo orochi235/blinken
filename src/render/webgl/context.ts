@@ -49,6 +49,7 @@ export function shedContext(canvas: HTMLCanvasElement, gl: WebGL2RenderingContex
   if (!lose && !already) return;
   const state: Shed = { lose, passed: false, onPassed: null };
   shed.set(canvas, state);
+  hideTillRestored(canvas);
   canvas.addEventListener(
     'webglcontextlost',
     (e) => {
@@ -59,6 +60,22 @@ export function shedContext(canvas: HTMLCanvasElement, gl: WebGL2RenderingContex
     { once: true },
   );
   lose?.loseContext();
+}
+
+/**
+ * Hides `canvas` until its context is restored: Chrome draws a canvas with a lost context as a
+ * white placeholder, which would flash on a page between one sign and the next.
+ */
+function hideTillRestored(canvas: HTMLCanvasElement): void {
+  const was = canvas.style.visibility;
+  canvas.style.visibility = 'hidden';
+  canvas.addEventListener(
+    'webglcontextrestored',
+    () => {
+      canvas.style.visibility = was;
+    },
+    { once: true },
+  );
 }
 
 /** A WebGL sign that draws nothing: its canvas is WebGL's, so it can't fall back to 2D. */

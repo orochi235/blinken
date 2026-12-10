@@ -1,3 +1,4 @@
+import { transport } from '@msb235/blits';
 import { describe, expect, it } from 'vitest';
 import { createMarquee } from '@/marquee.js';
 
@@ -49,5 +50,28 @@ describe('two signs on one ticker', () => {
 
     for (const m of [after, own]) m.destroy();
     expect(ticker.size).toBe(0);
+  });
+});
+
+describe('a sign on its host’s transport', () => {
+  it('plays at the time its host syncs, without advancing the clock itself', () => {
+    const { ticker, step } = sharedTicker();
+    const clock = transport();
+    clock.sync(0);
+    const sign = createMarquee({} as HTMLCanvasElement, {
+      draw: false,
+      backend: '2d',
+      ticker,
+      cols: 10,
+      rows: 7,
+      transport: clock,
+      program: [{ effect: 'hold', text: 'A', hex: 0x00ff00 }],
+    });
+    step(500);
+    expect(clock.now).toBe(0);
+    clock.sync(400);
+    step(900);
+    expect(sign.mix.now).toBe(400);
+    sign.destroy();
   });
 });

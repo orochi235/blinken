@@ -1,4 +1,4 @@
-import { type ArcVoice, type Mix, mix, oklab } from '@msb235/blits';
+import { type Mix, mix, oklab } from '@msb235/blits';
 import { describe, expect, it } from 'vitest';
 import { board, KIT, type Pose, type Subject } from '@/board.js';
 import { cueEffect, type EffectSpec, stageEffect } from '@/effects.js';

@@ -10,7 +10,6 @@ import {
   type Piece,
   piecesOf,
   type SlotPieces,
-  type StagedPiece,
   stagePiece,
   type Wait,
   type Warning,
