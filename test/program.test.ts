@@ -9,6 +9,7 @@ import { place, placeText } from '@/orders.js';
 import { values } from '@/params.js';
 import { cueLayer, layerOf, play, type Scene, stageProgram } from '@/program.js';
 import { blitsAlias } from '../blits.config.ts';
+import { f32 } from './support/f32.js';
 
 /** blits's `gpuDescriptor`, from the blits the tests run on: the checkout beside blinken, or npm's. */
 const { gpuDescriptor } = (await import(
@@ -194,8 +195,10 @@ describe('stageProgram layers', () => {
     const [layer] = layersOf({ sparkle: { params: { share: 0.05 } } });
     if (!layer) throw new Error('no layer');
     const mod = MODULATORS.sparkle;
-    const cycle = mod.patch(placeText(b, 'HI'), values(mod, { share: 0.05 }), () => 0);
-    const cycles = layer.patch.duration / cycle.duration;
+    const given = values(mod, { share: 0.05 });
+    const cycles = layer.patch.duration / mod.patch(placeText(b, 'HI'), given, () => 0).duration;
+    // The shader holds its numbers as f32, as the GPU does; the plain patch gets them the same.
+    const cycle = mod.patch(placeText(b, 'HI'), f32(given), () => 0);
     let lit = 0;
     for (const phase of [0.013, 0.31, 0.77])
       for (const s of b.dots) {

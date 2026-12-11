@@ -6,6 +6,7 @@ import { ranked, recent } from '@/modulators/shader.js';
 import { ORDERS, place, rankOf } from '@/orders.js';
 import { values } from '@/params.js';
 import { writesOf } from '@/pieces.js';
+import { f32 } from './support/f32.js';
 
 const setting = {} as never;
 const b = board(80, 7);
@@ -71,8 +72,9 @@ describe('modulator shaders', () => {
           const sp = m.shader?.(at, p, ranked({ by }, at));
           if (!sp) continue;
           checked++;
-          const plain = m.patch(at, p, rankOf({ by }, at));
-          expect(sp.duration).toBe(plain.duration);
+          expect(sp.duration).toBe(m.patch(at, p, rankOf({ by }, at)).duration);
+          // The shader holds its numbers as f32, as the GPU does; the patch gets them the same.
+          const plain = m.patch(at, f32(p), rankOf({ by }, at));
           const dots = b.dots.filter((_, k) => k % 7 === 0);
           const [on, off] = m.on === 'cells' ? [b.cells, dots] : [dots, b.cells];
           for (const phase of [0, 0.137, 0.5, 0.861, 0.0412, 0.733])
