@@ -4,6 +4,13 @@ This package follows [semver](https://semver.org): before 1.0.0 a breaking chang
 version, and anything else the patch. Each release lists its changes as **Breaking**, **Added** and
 **Fixed**, and the release workflow refuses a tag with no section here.
 
+## Unreleased
+
+**Added**
+
+- `MarqueeOptions.history` gives a sign's mix history, as blits' `MixOptions.history`, so a debugger
+  can seek it. A sign on a `transport` keeps the transport's; giving both throws.
+
 ## 0.3.0
 
 **Breaking**

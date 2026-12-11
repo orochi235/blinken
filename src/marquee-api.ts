@@ -1,4 +1,4 @@
-import type { Mix, Transport } from '@msb235/blits';
+import type { Mix, MixOptions, Transport } from '@msb235/blits';
 import type { Board, Led, Pose, Subject } from './board.js';
 import type { Border } from './border.js';
 import type { Defect } from './defects.js';
@@ -107,6 +107,11 @@ export interface MarqueeOptions {
   readonly ticker?: Ticker;
   /** A clock its host syncs. A sign on it draws without advancing it. */
   readonly transport?: Transport;
+  /**
+   * What its mix keeps for a debugger to seek back through, as blits' `MixOptions.history`. A sign
+   * on a `transport` keeps the transport's, and giving both throws. Default none.
+   */
+  readonly history?: MixOptions['history'];
   /** Called after every frame with what it cost. */
   readonly onFrame?: (cost: FrameCost) => void;
   /**

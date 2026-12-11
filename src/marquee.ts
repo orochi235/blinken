@@ -44,6 +44,7 @@ export function createMarquee(canvas: HTMLCanvasElement, opts: MarqueeOptions = 
     labelOf: (s: Subject) => (s.kind === 'cell' ? `cell ${s.i}` : `dot ${s.x},${s.y}`),
     engine: drawing.engine,
     ...(opts.transport === undefined ? {} : { transport: opts.transport }),
+    ...(opts.history === undefined ? {} : { history: opts.history }),
   });
   try {
     drawing.bind(m);
