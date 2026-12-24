@@ -238,8 +238,10 @@ describe('cueLayer', () => {
   it('cues a plain patch on its own subjects on the stock mixer: chase on the cells alone', () => {
     const m = fresh();
     const cue = m.cue.bind(m);
-    const specs: Parameters<typeof m.cue>[0][] = [];
-    m.cue = (spec) => {
+    type Spec = Parameters<typeof m.cue>[0];
+    const specs: Spec[] = [];
+    // The reassigned method gives its parameter no contextual type here (TS7006).
+    m.cue = (spec: Spec) => {
       specs.push(spec);
       return cue(spec);
     };
