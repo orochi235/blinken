@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
-    "@msb235/alpo": "0.4.3",
+    "@msb235/alpo": "0.5.0",
     "@msb235/blits-panel": "1.11.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
@@ -99,6 +99,7 @@
     "@weasel-js/ui": "2.1.0",
     "@weasel-js/ui-canvas": "2.1.0",
     "esbuild": "^0.28.2",
+    "less": "^4.9.1",
     "playwright": "1.64.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

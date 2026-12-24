@@ -1,4 +1,6 @@
 {
+  // alpo's file goes last: while weasel is in force it replaces `paths`, carrying tsconfig.paths.json's along.
+  "extends": ["./tsconfig.paths.json", "@msb235/alpo/tsconfig.json"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -10,19 +12,7 @@
     "types": ["vite/client", "node"],
     "jsx": "react-jsx",
     "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "paths": {
-      "@/*": ["./src/*"],
-      "@lab/*": ["./lab/*"],
-      "@player/*": ["./player/*"],
-      "@msb235/blits/gpu": ["../blits/src/gpu.ts", "./node_modules/@msb235/blits/dist/gpu.d.ts"],
-      "@msb235/blits/show": ["../blits/src/show.ts", "./node_modules/@msb235/blits/dist/show.d.ts"],
-      "@msb235/blits": ["../blits/src/index.ts", "./node_modules/@msb235/blits"],
-      "@msb235/blits-panel": [
-        "../blits/packages/panel/src/index.ts",
-        "./node_modules/@msb235/blits-panel/dist/index.d.ts"
-      ]
-    }
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "test", "lab", "player", "forge", "*.ts"]
 }
