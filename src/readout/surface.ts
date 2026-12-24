@@ -429,6 +429,7 @@ export function createSurface(
 
   const self: Surface = {
     backend: drawing.backend,
+    fallback: drawing.fallback,
     readout(o) {
       const type = TYPES[o.type];
       if (!type) throw new Error(`blinken: no readout type named ${o.type}`);

@@ -2,7 +2,7 @@ import type { Fault } from '../defects.js';
 import type { Lamps } from '../draw.js';
 import type { FrameCost } from '../marquee-api.js';
 import type { Fade, Ghost } from '../optics.js';
-import type { Backend } from '../render/backend.js';
+import type { Backend, Fallback } from '../render/backend.js';
 import type { Gpu } from '../render/gpu.js';
 import type { Ticker } from '../ticker.js';
 import type { Transition, TransitionName } from './transitions.js';
@@ -127,5 +127,7 @@ export interface SurfaceOptions {
 export interface Surface {
   readout(opts: ReadoutOptions): Readout;
   readonly backend: Backend;
+  /** Why it draws with 2D where WebGL was wanted, as a marquee's `fallback` is. */
+  readonly fallback: Fallback | null;
   destroy(): void;
 }

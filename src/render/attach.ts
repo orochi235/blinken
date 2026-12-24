@@ -5,7 +5,7 @@ import { createSign2d, paintBulbs, type Shape, type Sign, type SignColumns } fro
 import type { Grid } from '../grid.js';
 import { fieldsOf } from '../modulators/shader.js';
 import { CHANNELS } from '../optics.js';
-import { type Backend, pickBackend } from './backend.js';
+import { type Backend, type Fallback, pickBackend } from './backend.js';
 import type { Gpu } from './gpu.js';
 import type { Housing } from './housing.js';
 import { boardLights, type SignLights } from './sign-lights.js';
@@ -21,6 +21,8 @@ const EVERY: ReadonlySet<Channel> = new Set(CHANNELS);
 export interface Drawing {
   /** What it draws with; '2d' when it draws nothing. */
   readonly backend: Backend;
+  /** Why it draws with 2D where WebGL was wanted; null when it draws with what was. */
+  readonly fallback: Fallback | null;
   readonly sign: Sign | null;
   /** The sign, when WebGPU draws it. */
   readonly webgpu: WebGpuSign | null;
@@ -88,6 +90,8 @@ export function attach(
     sign = createWebGlSignOf(canvas, lights, opts.housing);
     if (sign) backend = 'webgl';
   }
+  const wanted = opts.draw && opts.backend !== '2d';
+  const fallback = wanted && !sign ? (canWebgl() ? 'no-context' : 'no-webgl') : null;
   if (opts.draw && !sign) sign = createSign2d(canvas, lights, opts.housing);
   let subjects: readonly Subject[] = [...b.dots, ...b.cells];
   let mix: Mix<Subject, Pose> | null = null;
@@ -98,6 +102,7 @@ export function attach(
 
   return {
     backend,
+    fallback,
     sign,
     webgpu,
     device,

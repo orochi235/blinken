@@ -145,7 +145,8 @@ measurements and what a frame costs on each.
   switch to 2D or WebGPU, and the reverse; give a sign that must switch a fresh canvas.
 - When the WebGPU device is lost, every sign on it goes dark for good while `backend` still reads
   `'webgpu'`. A host watches `gpu.lost`, then asks for a new device and builds its signs again.
-- A page has about 12 WebGL contexts. Signs past that draw in 2D, and `backend` says so.
+- A page has about 12 WebGL contexts. Signs past that draw in 2D: `backend` reads `'2d'` and
+  `fallback` `'no-context'`, or `'no-webgl'` in a browser without WebGL 2.
 - On WebGPU, reading `Marquee.columns` starts reading the sign's channels back from the GPU, which
   costs a little each frame and stops 60 frames after the last read. Their values land a frame
   behind what was drawn, and the first read finds what was last there, zeros on a new sign. On 2D

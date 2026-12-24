@@ -10,6 +10,8 @@ version, and anything else the patch. Each release lists its changes as **Breaki
 
 - `MarqueeOptions.history` gives a sign's mix history, as blits' `MixOptions.history`, so a debugger
   can seek it. A sign on a `transport` keeps the transport's; giving both throws.
+- `Marquee.fallback` and `Surface.fallback` say why one draws with 2D where WebGL was wanted:
+  `no-webgl` or `no-context`.
 
 ## 0.3.0
 
