@@ -12,6 +12,7 @@ version, and anything else the patch. Each release lists its changes as **Breaki
   can seek it. A sign on a `transport` keeps the transport's; giving both throws.
 - `Marquee.fallback` and `Surface.fallback` say why one draws with 2D where WebGL was wanted:
   `no-webgl` or `no-context`.
+- The `StagedScene` and `StagedLayer` types, which `showOf` takes.
 
 ## 0.3.0
 

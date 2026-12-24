@@ -121,6 +121,8 @@ export {
   play,
   type Scene,
   type SceneLayer,
+  type StagedLayer,
+  type StagedScene,
   showOf,
 } from './program.js';
 export type {

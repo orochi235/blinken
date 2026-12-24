@@ -71,6 +71,7 @@ const FILED: Record<string, Word> = {
   'render/': 'sign',
   'program.ts': 'program',
   'effects.ts': 'effect',
+  'kinds.ts': 'effect',
   'builtins.ts': 'effect',
   'tuning.ts': 'effect',
   'orders.ts': 'effect',
