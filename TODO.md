@@ -46,6 +46,14 @@ weasel's labkit has `@weasel-js/labkit/link` and `bareOf` since 2.1.0 (2026-12-1
 - `bareOf` reads `?bare`, `?bare=still[=<ms>]` and `bg` (3, 4, 6 or 8 hex digits), beside labkit's
   `still` and `present`.
 
+The paint page's links are labkit's now (`lab/paint/share.ts`, 2026-12-25); the compose page's are left.
 Old links with no version prefix read as version 0 and go through `migrate`, so existing shared links
-can keep working. Drop this repo's own copy: `lab/compose/share.ts`, `lab/paint/share.ts` and `base64url.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older `FORMAT`s. Closes when the
-lab uses labkit's.
+can keep working. Drop this repo's own copy: `lab/base64url.ts` and the encoding in
+`lab/compose/share.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older
+`FORMAT`s. Two things to settle first (2026-12-25):
+- `<blinken-player>` reads the same links, and labkit's `./link` entry imports React for `useHashLink`,
+  which adds 14 KB minified (5 KB gzipped) to the player. An entry without the hook would avoid it.
+- The player on npm (0.3.0) can't read a link with a version prefix, so an embed copied from the site
+  would stay blank on it. Ship the change with a release.
+
+Closes when the lab uses labkit's.
