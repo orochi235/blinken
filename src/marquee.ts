@@ -216,6 +216,7 @@ export function createMarquee(canvas: HTMLCanvasElement, opts: MarqueeOptions = 
     const self: Marquee = {
       board: b,
       backend,
+      fallback: drawing.fallback,
       get columns() {
         readAt = frames;
         return cols;

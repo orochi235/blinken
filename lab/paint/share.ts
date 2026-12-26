@@ -1,5 +1,5 @@
+import { jsonCodec, type LinkSpec, packLink, unpackLink } from '@weasel-js/labkit/link';
 import { FACE_NAMES, type FaceName, GRIDS, type GridName } from '@/index.js';
-import { fromBase64url, toBase64url } from '../base64url.js';
 import { type Layout, MAX_COLS, type Picture, type Stamp } from './model.js';
 
 /** What a link or a saved file opens: a board, what's painted on it, and text not yet stamped down. */
@@ -23,10 +23,6 @@ function dataOf({ layout, picture, stamps }: Linked) {
   const dots = [...groups.values()].map(([hex, level, at]) => [hex, level, at.join(' ')]);
   return { blinken: KIND, ...layout, dots, ...(stamps.length ? { stamps } : {}) };
 }
-
-/** `linked` packed for the URL hash. */
-export const encode = (linked: Linked): string =>
-  toBase64url(new TextEncoder().encode(JSON.stringify(dataOf(linked))));
 
 /** `linked` as a saved file's text. */
 export const toJson = (linked: Linked): string => `${JSON.stringify(dataOf(linked), null, 2)}\n`;
@@ -74,15 +70,21 @@ function parse(data: unknown): Linked | null {
   };
 }
 
+/** A picture as a link. One from before links named a version is version 0, the same data. */
+const LINK: LinkSpec<Linked> = {
+  version: 1,
+  codec: { pack: (linked) => jsonCodec.pack(dataOf(linked)), unpack: jsonCodec.unpack },
+  migrate: (data) => data,
+  clean: parse,
+};
+
+/** `linked` packed for the URL hash. */
+export const encode = (linked: Linked): string => packLink(linked, LINK);
+
 /** The picture a URL hash holds, or null when it holds none. */
 export function decode(hash: string): Linked | null {
-  const text = hash.replace(/^#/, '');
-  if (!text) return null;
-  try {
-    return parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64url(text))));
-  } catch {
-    return null;
-  }
+  const read = unpackLink(hash, LINK);
+  return read?.ok ? read.value : null;
 }
 
 /** The picture a saved file's text holds, or null when it is no picture. */

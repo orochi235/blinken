@@ -129,6 +129,25 @@ describe('createThumbnail', () => {
       .entries()
       .filter((e) => e.name === name).length;
 
+  it('says why its sign draws with 2D', () => {
+    const fallbackOf = (backend?: '2d' | 'webgl', of = fakeCanvas()) => {
+      const { marquee, destroy } = createThumbnail(of, { effect: 'scroll', backend });
+      const { fallback } = marquee;
+      expect(marquee.backend).toBe('2d');
+      destroy();
+      return fallback;
+    };
+    expect(fallbackOf('2d')).toBeNull();
+    expect(fallbackOf()).toBe('no-webgl');
+    vi.stubGlobal('WebGL2RenderingContext', class {});
+    const canvas = fakeCanvas();
+    const ctx = canvas.getContext('2d');
+    canvas.getContext = ((type: string) => (type === '2d' ? ctx : null)) as never;
+    expect(fallbackOf(undefined, canvas)).toBe('no-context');
+    expect(fallbackOf('webgl', canvas)).toBe('no-context');
+    expect(fallbackOf('2d', canvas)).toBeNull();
+  });
+
   it('passes the backend through to its sign, and needs a handle for webgpu', () => {
     const thumb = createThumbnail(fakeCanvas(), { effect: 'scroll', backend: '2d' });
     expect(thumb.marquee.backend).toBe('2d');

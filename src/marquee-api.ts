@@ -11,7 +11,7 @@ import type { ParamValue } from './params.js';
 import type { Pass } from './pass.js';
 import type { Plane } from './planes.js';
 import type { Scene } from './program.js';
-import type { Backend } from './render/backend.js';
+import type { Backend, Fallback } from './render/backend.js';
 import type { Gpu } from './render/gpu.js';
 import type { Housing } from './render/housing.js';
 import type { Ticker } from './ticker.js';
@@ -131,6 +131,8 @@ export interface Marquee {
   readonly board: Board;
   /** What it draws with: what was asked for, or what it fell back to. `2d` with `draw: false`. */
   readonly backend: Backend;
+  /** Why it draws with 2D where WebGL was wanted; null when it draws with what was. */
+  readonly fallback: Fallback | null;
   /**
    * Its dots and border bulbs as the last frame drew them. On 2D and WebGL that is every channel.
    * On WebGPU the channels folded on the GPU are read back only while something reads `columns`:

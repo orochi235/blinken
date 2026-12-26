@@ -19,8 +19,7 @@ What the GPU work left, from the branch's last session (2026-11-04). The design 
 - The shaders compare f32 values at thresholds in `tile`, `neon` and `glitch`, so a dot within one f32 step of a boundary can disagree with the CPU for a frame; sampled times showed none. The WebGPU flicker step loses whole steps after hours of clock (2026-11-04).
 - The WebGL blur's taps are `max(1, 3σ/16)` texels apart, so at a large pitch times pixel ratio (around 120 device pixels) it may band; not measured (2026-11-04).
 - Every marquee statically imports the GPU modules, so a page that never draws with WebGPU still downloads them: `src/render/webgpu` is 25.5 KB of the 544 KB minified bundle (measured with esbuild's metafile, 2026-11-05); blits's GPU engine, another 59 KB, stays either way, since the built-in effects import `shaderPatch` and a mix takes its engine when made. Splitting it off means `gpu()` loading the module, so a handle built by hand needs a loader call too, or a WebGPU sign that draws nothing until its module lands (2026-11-04).
-
-- A sign reports what it fell back to (`Marquee.backend`) but not why: a `webgl` request that drew in 2D because the page had no WebGL context to give reads the same as a `2d` request. A `fallback` reason beside `backend` (`src/marquee-api.ts`) would let a host or the lab say so. No test plays one program on every available backend and compares the frames; the GPU suite (`test/gpu/`) is where that goes (filed 2026-11-15 from automated review).
+- No test plays one program on every available backend and compares the frames; the GPU suite (`test/gpu/`) is where that goes (filed 2026-11-15 from automated review).
 
 ## Mechanical readouts
 
@@ -40,13 +39,21 @@ What the GPU work left, from the branch's last session (2026-11-04). The design 
 
 ## Use labkit's hash links and bare view
 
-weasel's labkit is gaining `@weasel-js/labkit/link` and `bareOf` (weasel batch 2026-11-26, unreleased).
+weasel's labkit has `@weasel-js/labkit/link` and `bareOf` since 2.1.0 (2026-12-13).
 - `packLink`/`unpackLink`/`useHashLink` keep a lab's state in the URL hash. They're versioned: a link
   from a newer version is refused with a report of what was dropped, and an older one goes through
   `migrate`. The codec is JSON or a binary one you supply. Writing the hash never creates undo steps.
 - `bareOf` reads `?bare`, `?bare=still[=<ms>]` and `bg` (3, 4, 6 or 8 hex digits), beside labkit's
   `still` and `present`.
 
+The paint page's links are labkit's now (`lab/paint/share.ts`, 2026-12-25); the compose page's are left.
 Old links with no version prefix read as version 0 and go through `migrate`, so existing shared links
-can keep working. Once a weasel release carries this, drop this repo's own copy: `lab/compose/share.ts`, `lab/paint/share.ts` and `base64url.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older `FORMAT`s. Closes when the
-lab uses labkit's.
+can keep working. Drop this repo's own copy: `lab/base64url.ts` and the encoding in
+`lab/compose/share.ts`. The packed binary format becomes a `LinkCodec`, with `codecFor` reading older
+`FORMAT`s. Two things to settle first (2026-12-25):
+- `<blinken-player>` reads the same links, and labkit's `./link` entry imports React for `useHashLink`,
+  which adds 14 KB minified (5 KB gzipped) to the player. An entry without the hook would avoid it.
+- The player on npm (0.3.0) can't read a link with a version prefix, so an embed copied from the site
+  would stay blank on it. Ship the change with a release.
+
+Closes when the lab uses labkit's.

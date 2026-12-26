@@ -18,6 +18,18 @@ describe('paint links and files', () => {
     expect(decode(`#${encode(linked)}`)).toEqual(linked);
   });
 
+  it('opens a link copied before links named their version', () => {
+    const old =
+      'eyJibGlua2VuIjoicGljdHVyZSIsImNvbHMiOjMwLCJyb3dzIjoxMSwiZ3JpZCI6InRyaWFuZ2xlcyIsImRvdHMiOltbMTE3MjQ4MjcsMSwiMiwzIDMsMyJdLFsxNjcxMTY4MCwwLjUsIi0xLDQiXV0sInN0YW1wcyI6W3siaWQiOiJ0MSIsInRleHQiOiJISSIsImZhY2UiOiJzdGFuZGFyZCIsIngiOjEsInkiOjIsImhleCI6MTY3NzcyMTUsImxldmVsIjoxfV19';
+    expect(decode(`#${old}`)).toEqual(linked);
+  });
+
+  it('names its version in a link, and refuses one from a later version', () => {
+    const link = encode(linked);
+    expect(link).toMatch(/^1\./);
+    expect(decode(link.replace(/^1\./, '2.'))).toBeNull();
+  });
+
   it('round trips through a saved file', () => {
     expect(fromJson(toJson(linked))).toEqual(linked);
   });

@@ -76,6 +76,7 @@ export function createOverlay(
     ...surface,
     readout: surface.readout,
     backend: surface.backend,
+    fallback: surface.fallback,
     destroy() {
       surface.destroy();
       canvas.remove();

@@ -2,6 +2,13 @@ import type { Gpu } from './gpu.js';
 
 export type Backend = 'webgpu' | 'webgl' | '2d';
 
+/**
+ * Why a sign draws with 2D where WebGL was wanted: `no-webgl` in a browser without WebGL 2, and
+ * `no-context` where the browser has it but this canvas got no context, the page's being taken or
+ * the browser refusing one.
+ */
+export type Fallback = 'no-webgl' | 'no-context';
+
 /** The backend a sign draws with: the one asked for, else the best this page can do. */
 export function pickBackend(
   want: Backend | undefined,

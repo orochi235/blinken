@@ -121,6 +121,8 @@ export {
   play,
   type Scene,
   type SceneLayer,
+  type StagedLayer,
+  type StagedScene,
   showOf,
 } from './program.js';
 export type {
@@ -161,7 +163,7 @@ export type {
 } from './readout/type.js';
 export { SELECTIONS } from './readout/type.js';
 export { TYPES } from './readout/types/index.js';
-export type { Backend } from './render/backend.js';
+export type { Backend, Fallback } from './render/backend.js';
 export { type Gpu, gpu } from './render/gpu.js';
 export { HOUSINGS, type Housing } from './render/housing.js';
 export { createThumbnail, type Thumbnail, type ThumbnailOptions } from './thumbnail.js';
