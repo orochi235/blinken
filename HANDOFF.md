@@ -1,9 +1,8 @@
 # Handoff
 
-What a session picking up blinken needs that the code and `TODO.md` don't already say. Written
-2026-10-24, updated 2026-12-24.
+What a session picking up blinken needs that the code and `TODO.md` don't already say.
 
-## State
+## Traps
 
 - A fleet node's stale `../blits` sibling can fail move-shader tests that pass on npm blits 1.0
   (seen 2026-11-04 on a node other than msb-uai, which passed); pin `--node` when a GPU run
@@ -32,10 +31,6 @@ What a session picking up blinken needs that the code and `TODO.md` don't alread
 - A sign on a light page uses `housing: 'clear'`: unlit sockets are a gray veil standing out from
   white and black by the same L*, and lights go over it. No `light` housing and no blend-mode
   attribute; a backing or a blend is the page's CSS (2026-11-05).
-
 - Every prefs setting carries a tooltip explanation, no ⓘ icons (all projects).
 - Consumers of the user's own libraries build against the sibling checkout by default.
 - `phase per step` is shown in τ, rates in Hz, shares in percent (display `scale`).
-- Unanswered: which "layer motif" redesign the user meant (slot piece cards or the Layers
-  panel), and whether to add a compound icon button (primary icon with an inset copy action)
-  to weasel ui for the share buttons, which don't exist there yet.

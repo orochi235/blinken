@@ -4,6 +4,12 @@
 
 - Authoring an effect's params in the designer: naming a param and picking the settings it changes. Parked 2026-10-24 as more than the lab needs for now; effects declare params in code, as the built-ins do. The section as built is in e294d8a (`lab/compose/designer/ParamsBox.tsx`).
 
+## Questions nobody has answered
+
+- Which "layer motif" redesign was meant: the slot piece cards, or the Layers panel?
+- Should weasel ui get a compound icon button, a primary icon with an inset copy action, for the share buttons? It
+  has none.
+
 ## GPU renderers
 
 What the GPU work left, from the branch's last session (2026-11-04). The design and measurements are in `docs/gpu-renderers.md`.
